@@ -36,13 +36,9 @@ export default function AboutHero() {
                 </div>
             </div>
 
-            {/* Drop a file path into PROFILE.portrait to light this up. Until then the
-                section is skipped rather than shipping an empty "photo coming soon" slab. */}
-            {PROFILE.portrait ? (
-                <div className="container">
-                    <AboutPortrait src={PROFILE.portrait} colorSrc={PROFILE.portraitColor} />
-                </div>
-            ) : null}
+            <div className="container">
+                <AboutPortrait />
+            </div>
 
             <div className="container pt-60">
                 <p className="about-summary mb-0">{PROFILE.summary}</p>

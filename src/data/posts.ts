@@ -95,7 +95,7 @@ export const POSTS: Post[] = [
     readTime: "7 min read",
     tags: [".NET", "Payments", "Idempotency"],
     bodyHtml: `
-<p>At DPL I led delivery of Request to Pay, which 4,000+ merchants went on to adopt. The merchant enters the customer's MSISDN, a name-check API confirms who it is, they set the amount and send. The customer then receives the request twice: as a push notification in the app, and as a USSD prompt.</p>
+<p>At Axian Group I led delivery of Request to Pay, which 4,000+ merchants went on to adopt. The merchant enters the customer's MSISDN, a name-check API confirms who it is, they set the amount and send. The customer then receives the request twice: as a push notification in the app, and as a USSD prompt.</p>
 <p>Sending it down both channels is the point. The push is convenient on a smartphone; the USSD prompt reaches phones without data. But two channels are also two chances to pay, and the whole feature rests on one of them always losing.</p>
 
 <h2>The failure you're designing against</h2>
@@ -157,7 +157,7 @@ await db.SaveChangesAsync();</code></pre>
     readTime: "6 min read",
     tags: ["Docker", "Jenkins", "CI/CD"],
     bodyHtml: `
-<p>On the telco agent apps at DPL, releases were where things went wrong. Deployments failed, took too long, and sometimes shipped issues that had never appeared in testing and only surfaced at runtime in production. I automated the pipeline with Docker and Jenkins, and the change that mattered most was simple to state: the image that passes UAT is the image that goes to production. Deployment errors fell by 99%.</p>
+<p>On the telco agent apps at Axian Group, releases were where things went wrong. Deployments failed, took too long, and sometimes shipped issues that had never appeared in testing and only surfaced at runtime in production. I automated the pipeline with Docker and Jenkins, and the change that mattered most was simple to state: the image that passes UAT is the image that goes to production. Deployment errors fell by 99%.</p>
 
 <h2>Rebuilding is the bug</h2>
 <p>If every environment gets its own build, every environment gets its own artifact. Even from the same commit, a rebuild can pull a newer base image, resolve a dependency differently, or bake in a different setting. The build that UAT signed off and the build that reached production were never the same thing, and "it worked in PreProd" stopped meaning anything.</p>
@@ -205,7 +205,7 @@ docker push registry.example.com/agent-api:release-$RELEASE_VERSION</code></pre>
     readTime: "6 min read",
     tags: [".NET", "Redis", "Performance"],
     bodyHtml: `
-<p>During peak traffic on the Mixx Tanzania app at DPL, the Redis layer started failing in a way that looked like a capacity problem: timeouts, runtime errors, and eventually downtime. It wasn't capacity. Every request to Redis was creating a new connection, so with 600k+ concurrent sessions the application went past the connection limit long before Redis ran out of headroom.</p>
+<p>During peak traffic on the Mixx Tanzania app at Axian Group, the Redis layer started failing in a way that looked like a capacity problem: timeouts, runtime errors, and eventually downtime. It wasn't capacity. Every request to Redis was creating a new connection, so with 600k+ concurrent sessions the application went past the connection limit long before Redis ran out of headroom.</p>
 
 <h2>Why connections run out</h2>
 <p>Redis clients are cheap to call and expensive to connect. Every new TCP connection costs a handshake, authentication, and a slot on the server. When connections scale with traffic instead of staying flat, nobody notices at normal load. At peak, requests queue for a connection, time out, and retry, which makes the queue longer still.</p>
@@ -256,7 +256,7 @@ public sealed class SessionStore(IConnectionMultiplexer redis)
     readTime: "7 min read",
     tags: ["EMV QR", "C#", "Payments"],
     bodyHtml: `
-<p>When I built a P2P QR payment system at DPL, with both static and dynamic codes, the first requirement was the standard: follow the EMV® QR Code specification, so any compliant scanner can read the code. Under the pixels, the payload is a plain string of TLV fields, and scanning one parses those fields back into a transaction.</p>
+<p>When I built a P2P QR payment system at Axian Group, with both static and dynamic codes, the first requirement was the standard: follow the EMV® QR Code specification, so any compliant scanner can read the code. Under the pixels, the payload is a plain string of TLV fields, and scanning one parses those fields back into a transaction.</p>
 
 <h2>Tag, length, value</h2>
 <p>Every field has three parts: a two-digit ID, a two-digit length, and the value. The ID <code>59</code> with the value <code>ANEES STORE</code> (11 characters) becomes <code>5911ANEES STORE</code>. Some fields are templates that contain TLV fields of their own, like merchant account information.</p>
@@ -329,7 +329,7 @@ payload += Crc16(payload);</code></pre>
     readTime: "7 min read",
     tags: [".NET", "Messaging", "Scalability"],
     bodyHtml: `
-<p>At DPL I built the scheduler behind bulk push campaigns. An admin imports a file of MSISDNs in the back office and sets the notification's body, type, and send time. The scheduler then delivers it to Android (FCM) and Huawei devices: 700-800k notifications per run, in 6-8 minutes.</p>
+<p>At Axian Group I built the scheduler behind bulk push campaigns. An admin imports a file of MSISDNs in the back office and sets the notification's body, type, and send time. The scheduler then delivers it to Android (FCM) and Huawei devices: 700-800k notifications per run, in 6-8 minutes.</p>
 <p>Sending one notification is easy. The interesting part is sending 800k without holding 800k of anything in memory, and without one bad device slowing everybody else down.</p>
 
 <h2>The naive version</h2>

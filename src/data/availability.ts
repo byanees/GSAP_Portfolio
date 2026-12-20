@@ -29,14 +29,16 @@ export const AVAILABILITY = {
     // "Yes: open to full-time full stack or backend roles, fully remote or with relocation (visa sponsorship needed), and to freelance or contract work.",
     "Yes: open to full-time full stack, product engineer, or backend engineer roles, fully remote or with relocation (visa sponsorship needed).",
 
-  /** The two "work with me" cards on the About page. */
+  /** The "Hire me" section on the About page, drawn as a boarding pass. */
   fullTime: {
     title: "Full-time roles",
     description: "Full stack, product, or backend engineering roles where reliability matters: fintech, telecom, and enterprise platforms.",
-    points: [
-      `Based in ${PROFILE.location}, ${PROFILE.timezone}`,
-      "Open to relocation or fully remote roles",
-      "Visa sponsorship needed for relocation",
+    /** ISB is Islamabad's airport code. */
+    route: { from: { code: "ISB", label: PROFILE.city }, to: { code: "YOU", label: "Your team" } },
+    details: [
+      { label: "Work", value: "Fully remote, or on-site after relocating" },
+      { label: "Visa", value: "Sponsorship needed to relocate" },
+      { label: "Time zone", value: PROFILE.timezone },
     ],
   },
   // freelance: {

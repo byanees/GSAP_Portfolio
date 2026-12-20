@@ -1,44 +1,99 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ABOUT } from "@/data/pages/about";
-import { EXPERIENCE, PROFILE } from "@/data/profile";
+import { PROFILE } from "@/data/profile";
 
 type Killable = { kill?: () => void };
 
-const clock = new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: PROFILE.timezoneId,
-});
+const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: PROFILE.timezoneId });
+const hourFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: PROFILE.timezoneId });
 
-/** Local time where Anees is. The prerendered HTML carries the plain timezone,
- *  since a build-time clock would be wrong by the time anyone reads it; the
- *  live time takes over after hydration. */
-function useLocalTime() {
-    const [time, setTime] = useState<string | null>(null);
+/** The current time, or null before hydration: the prerendered HTML cannot
+ *  know when, or where, it will be read. */
+function useNow() {
+    const [now, setNow] = useState<Date | null>(null);
     useEffect(() => {
-        const tick = () => setTime(clock.format(new Date()));
+        const tick = () => setNow(new Date());
         tick();
         const id = window.setInterval(tick, 30_000);
         return () => window.clearInterval(id);
     }, []);
-    return time;
+    return now;
+}
+
+/** Daytime in Islamabad. */
+const isDaytime = (now: Date) => {
+    const hour = Number(hourFormat.format(now));
+    return hour >= 6 && hour < 18;
+};
+
+/** "5 hours ahead of you", from the two wall clocks, so daylight saving on the
+ *  visitor's side is already counted. */
+function offsetFromVisitor(now: Date) {
+    const there = new Date(now.toLocaleString("en-US", { timeZone: PROFILE.timezoneId }));
+    const here = new Date(now.toLocaleString("en-US"));
+    const gap = Math.round((there.getTime() - here.getTime()) / 60_000);
+    if (gap === 0) return ABOUT.portrait.sameTime;
+    const h = Math.floor(Math.abs(gap) / 60);
+    const m = Math.abs(gap) % 60;
+    const hours = h ? `${h} ${h === 1 && !m ? "hour" : m ? "h" : "hours"}` : "";
+    return ABOUT.portrait.offset([hours, m ? `${m} min` : ""].filter(Boolean).join(" "), gap > 0);
+}
+
+/** One of the two photos: the wide banner, or a 5:4 crop where the card stacks. */
+function Photo({ base, alt, className, onLoad }: { base: string; alt: string; className?: string; onLoad?: () => void }) {
+    return (
+        <picture>
+            <source media="(max-width: 991px)" srcSet={`${base}-sm.webp`} width={1200} height={960} />
+            <img
+                className={className}
+                src={`${base}-1400.webp`}
+                srcSet={`${base}-1400.webp 1400w, ${base}-2400.webp 2400w`}
+                sizes="(max-width: 1400px) 100vw, 1320px"
+                width={2400}
+                height={1050}
+                alt={alt}
+                onLoad={onLoad}
+            />
+        </picture>
+    );
 }
 
 /**
- * The About page portrait: the photo sits on the left third, captioned with the
- * two facts the rest of the page does not give, local time and current work.
- * Name and role are left out on purpose; the header and title already say them.
+ * The About page portrait. One caption line gives the time in Islamabad and
+ * how far that is from the visitor, and the photo follows the same clock: golden hour while it is day in Islamabad, blue hour
+ * at night. Hovering, or the button, shows the other one.
+ *
+ * The night photo is the one prerendered; the day photo mounts over it after
+ * hydration and fades in once loaded, so the card is never empty.
  *
  * Motion, all skipped under prefers-reduced-motion:
  * - on entry, the frame opens from the centre while the photo settles
  * - on scroll, the photo drifts slightly slower than its frame
- * - on hover (fine pointers only), B&W gives way to color and the grid
- *   brightens under the cursor
  */
-export default function AboutPortrait({ src, colorSrc }: { src: string; colorSrc: string }) {
+export default function AboutPortrait() {
     const frameRef = useRef<HTMLElement>(null);
-    const time = useLocalTime();
-    const current = EXPERIENCE.find((e) => e.current) ?? EXPERIENCE[0];
+    const now = useNow();
+    const [swapped, setSwapped] = useState(false);
+    const [dayLoaded, setDayLoaded] = useState(false);
+    const showDay = (now !== null && isDaytime(now)) !== swapped;
+
+    // Mouse only: a tap also fires these, and would undo the button's own click.
+    // It takes real movement, because scrolling the card under a still cursor
+    // fires pointer events too, and that visitor should see the right photo.
+    const cursor = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+    const onPointerMove = (e: ReactPointerEvent) => {
+        if (e.pointerType !== "mouse" || cursor.current?.moved) return;
+        const { clientX: x, clientY: y } = e;
+        const last = cursor.current;
+        const moved = last !== null && (last.x !== x || last.y !== y);
+        cursor.current = { x, y, moved };
+        if (moved) setSwapped(true);
+    };
+    const onPointerLeave = (e: ReactPointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        cursor.current = null;
+        setSwapped(false);
+    };
 
     useEffect(() => {
         const frame = frameRef.current;
@@ -54,7 +109,7 @@ export default function AboutPortrait({ src, colorSrc }: { src: string; colorSrc
             if (!mounted) return;
 
             const layer = frame.querySelector<HTMLElement>(".about-portrait__layer");
-            const rows = frame.querySelectorAll<HTMLElement>(".about-portrait__row");
+            const caption = frame.querySelector<HTMLElement>(".about-portrait__caption");
             const radius = getComputedStyle(frame).borderTopLeftRadius;
 
             const reveal = gsap.timeline({
@@ -63,17 +118,17 @@ export default function AboutPortrait({ src, colorSrc }: { src: string; colorSrc
             });
             reveal
                 .from(frame, { clipPath: `inset(10% 16% 10% 16% round ${radius})`, duration: 1.2, ease: "power4.inOut" })
-                .from(layer, { scale: 1.2, duration: 1.4 }, 0)
-                .from(rows, { opacity: 0, y: 12, duration: 0.6, stagger: 0.07 }, 0.55)
+                .from(layer, { scale: 1.14, duration: 1.4 }, 0)
+                .from(caption, { opacity: 0, y: 12, duration: 0.6 }, 0.55)
                 // Leaves no inline clip-path behind, so the CSS radius owns the corners.
                 .set(frame, { clearProps: "clipPath" });
             created.push(reveal as Killable);
 
             const drift = gsap.fromTo(
                 layer,
-                { yPercent: -3 },
+                { yPercent: -1.5 },
                 {
-                    yPercent: 3,
+                    yPercent: 1.5,
                     ease: "none",
                     scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: true },
                 },
@@ -92,57 +147,31 @@ export default function AboutPortrait({ src, colorSrc }: { src: string; colorSrc
         };
     }, []);
 
-    // The spotlight follows the cursor through two custom properties, updated
-    // at most once a frame.
-    useEffect(() => {
-        const frame = frameRef.current;
-        if (!frame || !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
-
-        let raf = 0;
-        const onMove = (e: PointerEvent) => {
-            cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => {
-                const r = frame.getBoundingClientRect();
-                frame.style.setProperty("--mx", `${e.clientX - r.left}px`);
-                frame.style.setProperty("--my", `${e.clientY - r.top}px`);
-            });
-        };
-        frame.addEventListener("pointermove", onMove);
-        return () => {
-            cancelAnimationFrame(raf);
-            frame.removeEventListener("pointermove", onMove);
-        };
-    }, []);
-
     return (
-        <figure ref={frameRef} className="about-portrait" style={{ "--portrait-color": `url(${colorSrc})` } as CSSProperties}>
+        <figure ref={frameRef} className="about-portrait" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
             <div className="about-portrait__media">
-                <div className="about-portrait__shift">
-                    <div className="about-portrait__layer">
-                        <img src={src} alt={`Portrait of ${PROFILE.name}`} width={2400} height={1050} />
-                        {/* A background rather than an <img>, so it is only fetched
-                            where the hover rule applies. */}
-                        <div className="about-portrait__color" aria-hidden="true" />
-                    </div>
+                <div className="about-portrait__layer">
+                    <Photo base={PROFILE.portrait.night} alt={`Portrait of ${PROFILE.name}`} />
+                    {now !== null ? (
+                        <Photo
+                            base={PROFILE.portrait.day}
+                            alt=""
+                            className={`about-portrait__day${showDay && dayLoaded ? " is-on" : ""}`}
+                            onLoad={() => setDayLoaded(true)}
+                        />
+                    ) : null}
                 </div>
-                <div className="about-portrait__grid" aria-hidden="true" />
-                <div className="about-portrait__spot" aria-hidden="true" />
             </div>
 
-            <dl className="about-portrait__spec">
-                <div className="about-portrait__row">
-                    <dt>{ABOUT.portrait.localTimeLabel}</dt>
-                    <dd>
-                        {PROFILE.city} · {time ? `${time} ${PROFILE.timezone}` : PROFILE.timezone}
-                    </dd>
-                </div>
-                <div className="about-portrait__row">
-                    <dt>{ABOUT.portrait.currentlyLabel}</dt>
-                    <dd>
-                        {current.company} · {current.stack.slice(0, 3).join(", ")}
-                    </dd>
-                </div>
-            </dl>
+            <div className="about-portrait__bar">
+                <figcaption className="about-portrait__caption">
+                    <strong>{now ? ABOUT.portrait.clock(timeFormat.format(now).toLowerCase()) : PROFILE.location}</strong>
+                    <span>{now ? offsetFromVisitor(now) : PROFILE.timezone}</span>
+                </figcaption>
+                <button type="button" className="about-portrait__toggle" onClick={() => setSwapped((s) => !s)}>
+                    {showDay ? ABOUT.portrait.showNight : ABOUT.portrait.showDay}
+                </button>
+            </div>
         </figure>
     );
 }

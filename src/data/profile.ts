@@ -50,11 +50,13 @@ export const PROFILE = {
   github: "https://github.com/byanees",
   // upwork: "https://www.upwork.com/freelancers/~018e9a658c85846d75",
   cvUrl: "/assets/cv/Muhammad-Anees-Full-Stack-Engineer-CV.pdf",
-  /** About page banner, 2400x1050 (16:7). The subject sits in the middle 58%
-   *  of the width, which is what survives the 4:3 crop on phones. */
-  portrait: "/assets/imgs/me/about-portrait.jpg" as string | null,
-  /** The same frame in color, revealed on hover where hover exists. */
-  portraitColor: "/assets/imgs/me/about-portrait-color.jpg",
+  /** About page banner, one photo for each half of the Islamabad day. Each
+   *  base path has three files: -2400 and -1400 (16:7, the subject on the left
+   *  and the background extended to the right) and -sm (5:4, for phones). */
+  portrait: {
+    day: "/assets/imgs/me/about-day",
+    night: "/assets/imgs/me/about-night",
+  },
   /** Square, 800x800. The Person schema's image, which search engines show
    *  as the profile photo. */
   headshot: "/assets/imgs/me/headshot.jpg",
@@ -73,7 +75,11 @@ export type ExperienceItem = {
   company: string;
   /** The employer's site, for the Person schema's worksFor. */
   companyUrl?: string;
+  /** Employer logos, transparent so they sit straight on the card. */
+  logos?: { src: string; width: number; height: number }[];
   role: string;
+  /** Who paid the salary, where that was not `company`. Shown as their logo. */
+  payroll?: { name: string; logo: { src: string; width: number; height: number } };
   location: string;
   current?: boolean;
   summary: string;
@@ -86,6 +92,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "Jan 2026 – Present",
     company: "Systems Limited",
     companyUrl: "https://www.systemsltd.com",
+    // The white version: the current role sits on the dark card.
+    logos: [{ src: "/assets/imgs/orgs/systems.svg", width: 202, height: 52 }],
     role: "Full Stack Engineer",
     location: "Islamabad, PK",
     current: true,
@@ -100,8 +108,10 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "Aug 2024 – Jan 2026",
-    company: "DPL",
+    company: "Axian Group",
+    logos: [{ src: "/assets/imgs/orgs/axian.webp", width: 415, height: 160 }],
     role: "Software Engineer",
+    payroll: { name: "DPL", logo: { src: "/assets/imgs/orgs/dpl.webp", width: 388, height: 96 } },
     location: "Islamabad, PK",
     summary:
       "Led development of enterprise telecom agent apps for Tanzania and Togo, managing a small engineering team: SIM registration, SIM swap, re-identification, and airtime and bundle subscriptions, plus the payment and messaging systems behind them.",
@@ -115,6 +125,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "Dec 2023 – Aug 2024",
     company: "Axontick Technologies",
+    logos: [{ src: "/assets/imgs/orgs/axontick.webp", width: 128, height: 128 }],
     role: "Full Stack Developer",
     location: "Remote",
     summary:
@@ -129,6 +140,10 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "Mar 2023 – Aug 2023",
     company: "LantroTech & Bytewise",
+    logos: [
+      { src: "/assets/imgs/orgs/lantrotech.webp", width: 256, height: 160 },
+      { src: "/assets/imgs/orgs/bytewise.webp", width: 251, height: 56 },
+    ],
     role: "Web Developer & MERN Stack Fellow",
     location: "Islamabad, PK",
     summary:
@@ -229,10 +244,11 @@ export const STACK_LAYERS = [
 
 export const STACK_PRINCIPLES = ["Clean Architecture", "Domain-driven design", "Agentic AI workflows", "LLM agents over MCP"];
 
-/** Education and certifications, from the CV. */
+/** Education, from the CV. */
 export const EDUCATION = {
   degree: "BS Computer Science",
   school: "COMSATS University Islamabad",
+  logo: { src: "/assets/imgs/orgs/comsats.webp", width: 100, height: 100 },
   period: "Sept 2020 – June 2024",
   coursework: [
     "Data Structures & Algorithms",
@@ -243,9 +259,43 @@ export const EDUCATION = {
   ],
 };
 
-export const CERTIFICATIONS = [
-  "Cybersecurity Essentials V3",
-  "OWASP 2021: Web Application Security Awareness",
+export type Certificate = {
+  name: string;
+  issuer: string;
+  /** ISO date. */
+  issued: string;
+  /** The issuer's public verification page or, where there is none, the
+   *  certificate itself as a PDF on this site. */
+  url: string;
+};
+
+/** Course certificates, newest first. Dates are the ones printed on
+ *  each certificate. */
+export const CERTIFICATIONS: Certificate[] = [
+  {
+    name: "Claude Platform 101",
+    issuer: "Anthropic",
+    issued: "2026-12-14",
+    url: "https://academy.claude.com/verify/48cf7c518960d7ef172c2285c668cb21",
+  },
+  {
+    name: "Claude Code in Action",
+    issuer: "Anthropic",
+    issued: "2026-11-16",
+    url: "https://verify.skilljar.com/c/egfmuyhj3uw6",
+  },
+  {
+    name: "Cybersecurity Essentials V3",
+    issuer: "MetaCompliance",
+    issued: "2025-10-20",
+    url: "/assets/certificates/cybersecurity-essentials-v3.pdf",
+  },
+  {
+    name: "OWASP 2021: Web Application Security Awareness",
+    issuer: "MetaCompliance",
+    issued: "2025-07-04",
+    url: "/assets/certificates/owasp-2021.pdf",
+  },
 ];
 
 export const LANGUAGES = [

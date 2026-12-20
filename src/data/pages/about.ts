@@ -48,8 +48,12 @@ export const ABOUT = {
         title: "About Me",
     },
     portrait: {
-        localTimeLabel: "Local time",
-        currentlyLabel: "Currently",
+        /** "1:11 pm in Islamabad", then how far that is from the visitor. */
+        clock: (time: string) => `${time} in ${PROFILE.city}`,
+        offset: (gap: string, ahead: boolean) => `${gap} ${ahead ? "ahead of" : "behind"} you`,
+        sameTime: "Same time as you",
+        showDay: "See it by day",
+        showNight: "See it by night",
     },
     /** The two scrolling rails under the hero. `tools` are keys into
      *  TOOL_ICONS (src/shared/sections/dev/toolIcons.ts), which holds each
@@ -94,6 +98,7 @@ export const ABOUT = {
         eyebrow: "my journey",
         title: "Experience",
         lead: `Building fintech, telecom, and government systems since ${PROFILE.since}.`,
+        payrollLabel: "Payroll by",
         stackLabel: "Worked with",
         impactLabel: "Impact",
         moreLabel: "View details",
@@ -116,23 +121,53 @@ export const ABOUT = {
         principlesLabel: "Held together by",
     },
     credentials: {
-        title: "Education & credentials",
-        lead: "Computer science degree, plus the security certifications that matter when you work on payment systems.",
+        eyebrow: "what I studied",
+        title: "Education & certificates",
+        lead: "A computer science degree, then courses in the tools I build with and the security my work depends on.",
         courseworkLabel: "Coursework",
-        certificationsTitle: "Certifications",
+        kindLabel: "Course certificate",
+        verifyLabel: "Verify",
+        pdfLabel: "PDF",
+        newTabLabel: "(opens in a new tab)",
         languagesTitle: "Languages",
     },
-    /** The cards themselves are AVAILABILITY.fullTime and AVAILABILITY.freelance. */
+    /** Life away from work. Each `key` has its own drawing in AboutOutside. */
+    outside: {
+        eyebrow: "off the clock",
+        title: "Outside work",
+        lead: "Where the rest of my time goes.",
+        photo: {
+            src: "/assets/imgs/me/outside-work",
+            alt: "Muhammad Anees on a rooftop at dusk, city lights out of focus behind",
+        },
+        interests: [
+            { key: "gym", name: "Gym", detail: "Almost five days a week. My steadiest habit." },
+            { key: "cricket", name: "Cricket", detail: "Mostly following it, less often playing." },
+            { key: "fifa", name: "FIFA", detail: "My football happens on a controller." },
+            { key: "trail", name: "Running & hiking", detail: "An occasional run, an occasional hike." },
+        ],
+        quiet: {
+            name: "Quieter hours",
+            items: [
+                { key: "photo", label: "Photography" },
+                { key: "book", label: "Books" },
+                { key: "music", label: "Music" },
+                { key: "film", label: "Films & series" },
+            ],
+        },
+    } as const,
+    /** The pass itself is AVAILABILITY.fullTime. */
     workWithMe: {
         // eyebrow: "two ways to work together",
         // title: "Hire me full-time, or bring me in for a project",
         eyebrow: "work together",
         title: "Hire me full-time",
     },
+    /** Laid out as a chat: the visitor's questions, and my replies. */
     faq: {
         eyebrow: "FAQ",
-        /** One entry per line. */
-        title: ["Frequently", "Asked Questions"],
-        lead: ["Your questions about my experience, skills,", "and availability, answered."],
+        title: "Ask me anything",
+        lead: "These come up most. Tap one for my answer.",
+        more: "Something else on your mind?",
     },
 };

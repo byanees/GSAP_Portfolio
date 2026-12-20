@@ -242,7 +242,7 @@ ${faq.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}`;
 const experience = `## Experience
 
 ${EXPERIENCE.map(
-  (e) => `### ${e.role}, ${e.company} (${e.period}, ${e.location})
+  (e) => `### ${e.role}, ${e.company} (${e.period}, ${e.location}${e.payroll ? `, payroll by ${e.payroll.name}` : ""})
 
 ${e.summary}
 
@@ -284,7 +284,9 @@ const education = `## Education
 
 ${EDUCATION.degree}, ${EDUCATION.school} (${EDUCATION.period})
 
-Certifications: ${CERTIFICATIONS.join("; ")}`;
+Certificates:
+
+${CERTIFICATIONS.map((c) => `- ${c.name}, ${c.issuer} ([verify](${c.url.startsWith("/") ? abs(c.url) : c.url}))`).join("\n")}`;
 
 const postMeta = (p) => `[Read the post](${abs(`/blog/${p.slug}`)})
 

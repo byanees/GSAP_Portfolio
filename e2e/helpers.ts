@@ -47,6 +47,12 @@ export function expectHealthy(health: Health) {
 export async function settle(page: Page) {
   await page.waitForLoadState("load");
   await page.waitForFunction(() => !document.getElementById("site-loader") || document.getElementById("site-loader")!.classList.contains("is-leaving"), null, { timeout: 10_000 }).catch(() => {});
+  // React attaches after first paint, seconds later on a busy machine, and a
+  // click before that does nothing. The menu button carries its props once live.
+  await page.waitForFunction(() => {
+    const ring = document.querySelector(".site-nav__ring");
+    return !ring || Object.keys(ring).some((key) => key.startsWith("__reactProps"));
+  });
   await page.waitForTimeout(600);
 }
 

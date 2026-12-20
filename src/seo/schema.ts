@@ -57,9 +57,12 @@ export function personSchema() {
       "@type": "CollegeOrUniversity",
       name: EDUCATION.school,
     },
-    hasCredential: CERTIFICATIONS.map((name) => ({
+    hasCredential: CERTIFICATIONS.map((c) => ({
       "@type": "EducationalOccupationalCredential",
-      name,
+      name: c.name,
+      credentialCategory: "certificate",
+      recognizedBy: { "@type": "Organization", name: c.issuer },
+      url: c.url.startsWith("/") ? absoluteUrl(c.url) : c.url,
     })),
     hasOccupation: {
       "@type": "Occupation",

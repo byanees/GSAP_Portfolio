@@ -145,21 +145,24 @@ export default function StackSentence() {
                             aria-current={i === active ? "true" : undefined}
                             onClick={select(i)}
                         >
-                            {layer.featured.map((tool, t) => (
+                            {layer.featured.slice(0, -1).map((tool, t) => (
                                 <Fragment key={tool}>
                                     <span className="stack-pick__tool">{tool}</span>
                                     {joiner(t, layer.featured.length)}
                                 </Fragment>
                             ))}
-                            {layer.more > 0 && (
-                                <>
+                            <span className="stack-pick__last">
+                                <span className="stack-pick__tool">{layer.featured[layer.featured.length - 1]}</span>
+                                {layer.more > 0 && (
                                     <sup className="stack-pick__more" aria-hidden>
                                         +{layer.more}
                                     </sup>
-                                    <span className="visually-hidden">, {COPY.moreLabel(layer.more, layer.name)}</span>
-                                </>
-                                    )}
-                                </a>
+                                )}
+                            </span>
+                            {layer.more > 0 && (
+                                <span className="visually-hidden">, {COPY.moreLabel(layer.more, layer.name)}</span>
+                            )}
+                        </a>
                                 {layer.after}{" "}
                             </Fragment>
                         ))}

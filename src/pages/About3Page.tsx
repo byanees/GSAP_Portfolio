@@ -3,11 +3,12 @@ import { ROUTE_META } from "@/seo/siteConfig";
 import { breadcrumbSchema, faqPageSchema, graph, profilePageSchema } from "@/seo/schema";
 import { crumbFor } from "@/data/navigation";
 import { FAQ } from "@/data/pages/about";
-import Section7 from "@/shared/sections/about-3/Section7";
 import AboutCredentials from "@/shared/sections/dev/AboutCredentials";
 import AboutExperience from "@/shared/sections/dev/AboutExperience";
+import AboutFaq from "@/shared/sections/dev/AboutFaq";
 import AboutHero from "@/shared/sections/dev/AboutHero";
 import AboutStack from "@/shared/sections/dev/AboutStack";
+import AboutOutside from "@/shared/sections/dev/AboutOutside";
 import WorkWithMe from "@/shared/sections/dev/WorkWithMe";
 import AboutToolRail from "@/shared/sections/dev/AboutToolRail";
 
@@ -30,8 +31,9 @@ export default function About3Page() {
       <AboutExperience />
       <AboutStack />
       <AboutCredentials />
+      <AboutOutside />
       <WorkWithMe />
-      <Section7 />
+      <AboutFaq />
     </>
   );
 }

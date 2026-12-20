@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { flushSync } from "react-dom";
 import { CTA } from "@/data/navigation";
 import { ABOUT } from "@/data/pages/about";
-import { EXPERIENCE, PROFILE } from "@/data/profile";
+import { EXPERIENCE, PROFILE, type ExperienceItem } from "@/data/profile";
 import Eyebrow from "./Eyebrow";
 import { ARROW_SVG } from "./icons";
 
@@ -55,6 +55,20 @@ const ROLES = EXPERIENCE.map((item) => ({
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 type Drag = { id: number; x: number; y: number; dx: number; lastX: number; lastT: number; v: number; on: boolean };
+
+/** The role, and whose payroll it was on where that was another company. */
+function RoleLine({ item }: { item: ExperienceItem }) {
+    return (
+        <p className="xp-slide__role">
+            {item.role}
+            {item.payroll && (
+                <span className="xp-slide__payroll">
+                    {COPY.payrollLabel} <img {...item.payroll.logo} alt={item.payroll.name} decoding="async" draggable={false} />
+                </span>
+            )}
+        </p>
+    );
+}
 
 /**
  * Career as a deck of cards, newest on top. Drag or swipe the front card away (or
@@ -359,8 +373,18 @@ export default function AboutExperience() {
                                                     <span className="xp-slide__location">{role.location}</span>
                                                 </div>
 
+                                                {/* Decorative: the company name follows in text. */}
+                                                {role.logos && (
+                                                    <span className="xp-slide__logos">
+                                                        {role.logos.map((logo) => (
+                                                            <span key={logo.src} className="org-logo">
+                                                                <img {...logo} alt="" loading="lazy" decoding="async" draggable={false} />
+                                                            </span>
+                                                        ))}
+                                                    </span>
+                                                )}
                                                 <h3 className="xp-slide__company">{role.company}</h3>
-                                                <p className="xp-slide__role">{role.role}</p>
+                                                <RoleLine item={role} />
                                                 <p className="xp-slide__summary">{role.summary}</p>
 
                                                 {role.highlights.length > 0 && (
@@ -446,7 +470,7 @@ export default function AboutExperience() {
                             <h2 id="xp-sheet-title" className="xp-slide__company" tabIndex={-1}>
                                 {open.company}
                             </h2>
-                            <p className="xp-slide__role">{open.role}</p>
+                            <RoleLine item={open} />
                             <p className="xp-sheet__summary">{open.summary}</p>
 
                             {open.highlights.length > 0 && (
