@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { CTA } from "@/data/navigation";
 import { ABOUT } from "@/data/pages/about";
@@ -56,6 +56,17 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 
 type Drag = { id: number; x: number; y: number; dx: number; lastX: number; lastT: number; v: number; on: boolean };
 
+/** A logo that opens the organisation's site. Not draggable, so a swipe that
+ *  starts on it still moves the card; a swipe never ends in a click, because
+ *  the card captures the pointer once it moves. */
+function OrgLink({ name, url, className, children }: { name: string; url: string; className?: string; children: ReactNode }) {
+    return (
+        <a className={className ? `org-link ${className}` : "org-link"} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} ${COPY.siteLabel}`} draggable={false}>
+            {children}
+        </a>
+    );
+}
+
 /** The role, and whose payroll it was on where that was another company. */
 function RoleLine({ item }: { item: ExperienceItem }) {
     return (
@@ -63,7 +74,10 @@ function RoleLine({ item }: { item: ExperienceItem }) {
             {item.role}
             {item.payroll && (
                 <span className="xp-slide__payroll">
-                    {COPY.payrollLabel} <img {...item.payroll.logo} alt={item.payroll.name} decoding="async" draggable={false} />
+                    {COPY.payrollLabel}{" "}
+                    <OrgLink name={item.payroll.name} url={item.payroll.url}>
+                        <img {...item.payroll.logo} alt={item.payroll.name} decoding="async" draggable={false} />
+                    </OrgLink>
                 </span>
             )}
         </p>
@@ -373,13 +387,12 @@ export default function AboutExperience() {
                                                     <span className="xp-slide__location">{role.location}</span>
                                                 </div>
 
-                                                {/* Decorative: the company name follows in text. */}
                                                 {role.logos && (
                                                     <span className="xp-slide__logos">
-                                                        {role.logos.map((logo) => (
-                                                            <span key={logo.src} className="org-logo">
+                                                        {role.logos.map(({ name, url, ...logo }) => (
+                                                            <OrgLink key={logo.src} name={name} url={url} className="org-logo">
                                                                 <img {...logo} alt="" loading="lazy" decoding="async" draggable={false} />
-                                                            </span>
+                                                            </OrgLink>
                                                         ))}
                                                     </span>
                                                 )}

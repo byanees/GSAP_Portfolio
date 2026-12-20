@@ -842,10 +842,11 @@
   }
 }
 
-/* About: outside work. A 12-column mosaic with the photo down the left. */
+/* About: outside work. A 12-column mosaic with the photo down the left. Each
+   card is an illustrated scene that plays while it has .is-playing. */
 .outside__grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -854,25 +855,25 @@
   grid-row: span 2;
   width: 100%;
   height: 100%;
-  min-height: 560px;
+  min-height: 0;
   object-fit: cover;
   border-radius: 28px;
 }
 
 .hobby {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 270px;
+  min-width: 0;
+  height: 350px;
   padding: 28px;
   overflow: hidden;
   color: #fefefe;
   border-radius: 28px;
+  isolation: isolate;
 }
 
 .hobby__name {
   margin: 0 0 6px;
-  font-size: clamp(24px, 2.2vw, 32px);
+  font-size: clamp(26px, 2.2vw, 32px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.04em;
@@ -880,253 +881,521 @@
 }
 
 .hobby__detail {
-  position: relative;
-  z-index: 1;
   max-width: 30ch;
   margin: 0;
   font-size: 17px;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1.4;
   color: inherit;
 }
 
-.hobby--gym {
-  grid-column: span 5;
-  background: #0f0f0f;
+.hobby__art {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 232px;
+  overflow: visible;
 }
 
-/* The bar crosses the whole card, with its loaded end at the right. */
-.hobby--gym .hobby__art {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 92%;
-  overflow: visible;
+/* Gym: a weight stack. The plates are radio labels under the drawing. */
+.hobby--gym {
+  --plate: 31px;
+  --lift: -34px;
+  grid-column: span 5;
+  color: #141414;
+  background: #f0b429;
 }
 
 .hobby--gym .hobby__detail {
   max-width: 17ch;
 }
 
-/* Narrower cards: keep the plates below the text instead of beside it. */
-@media (max-width: 1279px) {
-  .hobby--gym .hobby__art {
-    height: 70%;
-  }
+.weights__note {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+  max-width: 21ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: inherit;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s, transform 0.3s;
 }
 
+.weights__note.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.weights__note strong {
+  display: block;
+  font-weight: 600;
+  color: inherit;
+}
+
+.weights {
+  position: absolute;
+  right: 58px;
+  bottom: 22px;
+  width: 210px;
+  height: calc(var(--plate) * 7);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.weights__rod {
+  position: absolute;
+  z-index: -1;
+  top: -400px;
+  bottom: -40px;
+  width: 8px;
+  background: #b27f12;
+}
+
+.weights__rod--left { left: 34px; }
+.weights__rod--right { right: 34px; }
+
+.weights__hoist,
+.weights__plate {
+  transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.35, 1);
+}
+
+.weights__hoist {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 44px;
+  height: 14px;
+  margin-left: -22px;
+  background: #5a5a5a;
+  border-radius: 4px 4px 0 0;
+}
+
+/* The cable */
+.weights__hoist::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  bottom: 14px;
+  width: 6px;
+  height: 420px;
+  background: #191919;
+}
+
+.weights__plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--plate);
+  margin: 0;
+  padding: 0 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: #cfcfcf;
+  background: linear-gradient(#191919, #191919) top / 100% calc(100% - 3px) no-repeat;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.weights__plate span {
+  width: 44px;
+  text-align: center;
+}
+
+/* The pin hole */
+.weights__plate::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc((var(--plate) - 3px) / 2 - 5px);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: #f0b429;
+  border-radius: 50%;
+}
+
+.weights__plate input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.weights__plate:hover {
+  color: #fefefe;
+  background-image: linear-gradient(#333, #333);
+}
+
+.weights__plate.is-chosen {
+  color: #f0b429;
+}
+
+.weights__plate:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid #141414;
+  outline-offset: 2px;
+}
+
+.weights__hoist.is-up,
+.weights__plate.is-up {
+  transform: translateY(var(--lift));
+}
+
+.weights__pin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc((var(--plate) - 3px) / 2 - 22px);
+  width: calc(50% + 46px);
+  height: 44px;
+  cursor: grab;
+  touch-action: none;
+  transform: translateY(calc(var(--at) * var(--plate)));
+  transition: translate 0.55s cubic-bezier(0.3, 0.9, 0.35, 1), transform 0.2s ease-out;
+}
+
+.weights__pin.is-up { translate: 0 var(--lift); }
+.weights__pin.is-held { cursor: grabbing; }
+
+.weights__pin span {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.18s ease-out;
+}
+
+.weights__pin.is-out span { transform: translateX(34px); }
+
+.weights__pin span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 30px;
+  top: 19px;
+  height: 6px;
+  background: #e3e6e8;
+  border-radius: 3px;
+}
+
+.weights__pin span::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  background: radial-gradient(circle, #fefefe 0 5px, #d5262f 5.5px);
+  border-radius: 50%;
+}
+
+/* Cricket: bowled. */
 .hobby--cricket {
   grid-column: span 3;
-  background: #a83a2c;
+  background: #10203a;
 }
 
-/* The ball sits half out of the card's corner. */
-.hobby--cricket .hobby__art {
-  position: absolute;
-  right: -26px;
-  bottom: -38px;
-  width: 190px;
-  transform: rotate(45deg);
-  transition: transform 1.1s cubic-bezier(0.2, 0.85, 0.25, 1);
+.cricket__ball { opacity: 0; }
+
+.cricket__stump {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
 
+.cricket__bail {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.is-playing .cricket__ball { animation: cricket-bowl 0.62s linear; }
+.is-playing .cricket__stump--hit { animation: cricket-knock 2.5s 0.6s ease-out; }
+.is-playing .cricket__led { animation: cricket-led 1.5s 0.6s steps(1); }
+.is-playing .cricket__bail--left { animation: cricket-bail-left 2.5s 0.6s ease-out, cricket-led 1.5s 0.6s steps(1); }
+.is-playing .cricket__bail--right { animation: cricket-bail-right 2.5s 0.6s ease-out, cricket-led 1.5s 0.6s steps(1); }
+
+@keyframes cricket-bowl {
+  0% { opacity: 1; transform: translate(-230px, -34px); }
+  62% { opacity: 1; transform: translate(-78px, 46px); }
+  99% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes cricket-knock {
+  9% { transform: rotate(22deg); }
+  14%, 82% { transform: rotate(18deg); }
+}
+
+@keyframes cricket-bail-left {
+  16% { transform: translate(-40px, -34px) rotate(-190deg); }
+  34%, 82% { transform: translate(-76px, 112px) rotate(-355deg); }
+}
+
+@keyframes cricket-bail-right {
+  16% { transform: translate(50px, -42px) rotate(210deg); }
+  36%, 82% { transform: translate(82px, 112px) rotate(365deg); }
+}
+
+@keyframes cricket-led {
+  0%, 20%, 40%, 60%, 80% { fill: #ff3b30; }
+  10%, 30%, 50%, 70%, 90% { fill: #ffd0cc; }
+}
+
+/* FIFA: GSAP moves the scene, see outside/fifaTimeline.ts. */
 .hobby--fifa {
   grid-column: span 3;
-  background: #1c6242;
+  background: #1b2fd0;
 }
 
-.hobby--fifa .hobby__art {
-  width: calc(100% + 28px);
-  margin: auto 0 0 -28px;
-}
-
-.hobby__ball {
-  transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1);
-}
-
+/* Running & hiking: first light. */
 .hobby--trail {
   grid-column: span 5;
-  color: var(--at-neutral-900);
-  background: var(--at-neutral-50);
+  color: #2a1b2e;
+  background: #f8d2a8;
 }
 
-.hobby--trail .hobby__art {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 52%;
+.hobby--trail .hobby__art { height: 100%; }
+.trail__ridge { transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.is-playing .trail__ridge--far { transform: translateX(-6px); }
+.is-playing .trail__ridge--mid { transform: translateX(-14px); }
+.is-playing .trail__ridge--near { transform: translateX(-24px); }
+.is-playing .trail__sun { animation: trail-rise 2.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.is-playing .trail__hiker { animation: trail-hike 2.6s linear; }
+.trail__leg { transform-origin: 318px 224px; }
+.is-playing .trail__leg--front { animation: trail-step 0.52s ease-in-out 5 alternate; }
+.is-playing .trail__leg--back { animation: trail-step 0.52s ease-in-out 5 alternate-reverse; }
+
+@keyframes trail-rise {
+  from { transform: translateY(58px); }
 }
 
-/* A dark room with the lamp on: flat night blue, icons in lamplight. */
+@keyframes trail-hike {
+  from { transform: translate(-92px, 27px); }
+  35% { transform: translate(-52px, 17px); }
+  70% { transform: translate(-20px, 5px); }
+}
+
+@keyframes trail-step {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(26deg); }
+}
+
+/* Quieter hours: every item carries its own length of shelf, so rows can wrap. */
 .hobby--quiet {
+  --row: 140px;
+  --size: 1px;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: auto minmax(0, 720px);
-  justify-content: space-between;
-  gap: 24px 40px;
-  align-items: center;
-  min-height: 0;
-  padding: 32px 36px;
-  background: #1a2440;
+  grid-template-columns: minmax(190px, 1fr) 4fr;
+  height: auto;
+  padding: 28px 28px 22px;
+  color: #2b1d14;
+  background: #efe2cb;
 }
 
-.hobby--quiet .hobby__name {
-  margin: 0;
-}
-
-.hobby__quiet {
+.shelf {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.hobby__quiet li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.shelf__item {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--row) auto;
+  justify-items: center;
+  align-items: end;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
+  color: inherit;
 }
 
-.hobby__quiet svg {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  color: #ffc978;
+.shelf__item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--row);
+  left: -100vw;
+  right: -100vw;
+  height: 18px;
+  background: linear-gradient(#7a4a2a 13px, #b89b70 13px);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hobby--gym:hover .hobby__plate { animation: hobby-load 0.5s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; }
-  .hobby--gym:hover .hobby__plate:nth-of-type(2) { animation-delay: 0.09s; }
-  .hobby--gym:hover .hobby__plate:nth-of-type(3) { animation-delay: 0.18s; }
-  .hobby--gym:hover .hobby__plate:nth-of-type(4) { animation-delay: 0.27s; }
-  .hobby--gym:hover .hobby__plate:nth-of-type(5) { animation-delay: 0.36s; }
-  .hobby--cricket:hover .hobby__art { transform: rotate(225deg); }
-  .hobby--fifa:hover .hobby__ball { transform: translate(222px, -56px); }
-  .hobby--trail:hover .hobby__trail { animation: hobby-trail 1.6s ease-out; }
+.shelf__label {
+  margin-top: 28px;
+  white-space: nowrap;
 }
 
-/* Plates slide onto the sleeve one after another. */
-@keyframes hobby-load {
-  from { transform: translateX(230px); }
+.shelf__item svg {
+  display: block;
+  width: calc(var(--width) * var(--size));
+  height: auto;
+  overflow: visible;
 }
 
-@keyframes hobby-trail {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+.shelf__flash,
+.shelf__tune {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.shelf__leaning {
+  transform: rotate(13deg);
+  transform-origin: 758px 196px;
+}
+
+.shelf__clapper {
+  transform: rotate(-13deg);
+  transform-origin: 1080px 128px;
+}
+
+.is-playing .shelf__flash { animation: shelf-flash 0.7s ease-out; }
+.is-playing .shelf__book { animation: shelf-pull 1.1s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.is-playing .shelf__leaning { animation: shelf-lean 1.1s ease-in-out; }
+.is-playing .shelf__tune { animation: shelf-tune 1.5s ease-out; }
+.is-playing .shelf__tune + .shelf__tune { animation-delay: 0.35s; }
+.is-playing .shelf__glint { animation: shelf-glint 0.5s linear 3; }
+.is-playing .shelf__clapper { animation: shelf-clap 0.8s ease-in; }
+
+@keyframes shelf-flash {
+  0% { opacity: 0; transform: scale(0.2); }
+  18% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes shelf-pull {
+  35%, 60% { transform: translateY(-24px); }
+}
+
+@keyframes shelf-lean {
+  30% { transform: rotate(4deg); }
+  65% { transform: rotate(16deg); }
+}
+
+@keyframes shelf-tune {
+  0% { opacity: 0; transform: translateY(16px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -34px) rotate(14deg); }
+}
+
+@keyframes shelf-glint {
+  50% { transform: translateX(-9px); }
+}
+
+@keyframes shelf-clap {
+  35% { transform: rotate(-30deg); }
+  55%, 68% { transform: rotate(0); }
+}
+
+@media (max-width: 1279px) {
+  .hobby--gym,
+  .hobby--cricket,
+  .hobby--fifa,
+  .hobby--trail {
+    grid-column: span 4;
+    height: 390px;
+  }
+  .hobby--gym {
+    --plate: 25px;
+    --lift: -22px;
+  }
+  .hobby--gym .hobby__detail { max-width: none; }
+  .weights {
+    right: 54px;
+    bottom: 18px;
+    width: min(176px, 52%);
+  }
+  .weights__plate { font-size: 14px; }
+  .weights__plate span { width: 34px; }
+  .weights__rod { top: -34px; }
+  .weights__rod--left { left: 26px; }
+  .weights__rod--right { right: 26px; }
+  .weights__hoist::before { height: 30px; }
+  /* Under the text, above the stack. The line keeps its room while hidden. */
+  .weights__note {
+    position: static;
+    max-width: none;
+    min-height: 20px;
+    margin-top: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .weights__note strong { display: inline; }
 }
 
 @media (max-width: 991px) {
-  .outside__grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .outside__photo {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 1;
-    object-position: center 20%;
-    border-radius: 24px;
-  }
-  .hobby {
-    min-height: 240px;
-    padding: 22px;
-    border-radius: 24px;
-  }
+  .outside__photo,
   .hobby--gym,
-  .hobby--trail {
-    grid-column: 1 / -1;
-    min-height: 220px;
-  }
   .hobby--cricket,
-  .hobby--fifa {
-    grid-column: span 1;
-  }
-  .hobby--fifa .hobby__art {
-    width: calc(100% + 22px);
-    margin-left: -22px;
-  }
-  .hobby--cricket .hobby__art {
-    width: 150px;
+  .hobby--fifa,
+  .hobby--trail {
+    grid-column: span 6;
   }
   .hobby--quiet {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding: 24px 22px;
+    --size: 0.8px;
+    display: block;
   }
-  .hobby__detail {
-    font-size: 16px;
-  }
-}
-
-/* Tablets: the photo stands beside the first two cards, then pairs below. */
-@media (min-width: 576px) and (max-width: 991px) {
-  .outside__photo {
-    grid-column: span 1;
-    grid-row: span 2;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .hobby--gym,
-  .hobby--trail {
-    grid-column: span 1;
-    min-height: 250px;
-  }
-  .hobby--gym .hobby__art {
-    height: 64%;
-  }
+  .shelf { margin-top: 8px; }
 }
 
 @media (max-width: 767px) {
-  .hobby__quiet {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 16px;
-  }
-  .hobby__quiet li {
-    gap: 10px;
-    font-size: 16px;
-  }
-  .hobby__quiet svg {
-    width: 34px;
-    height: 34px;
-  }
+  .hobby--quiet { --size: 0.68px; }
+  .shelf__item { font-size: 16px; }
 }
 
-@media (max-width: 575px) {
-  .hobby--gym {
-    min-height: 250px;
+@media (max-width: 639px) {
+  .outside__photo,
+  .hobby--gym,
+  .hobby--cricket,
+  .hobby--fifa,
+  .hobby--trail {
+    grid-column: 1 / -1;
   }
-  .hobby--gym .hobby__art {
-    height: 64%;
+  .outside__photo {
+    grid-row: auto;
+    height: auto;
+    aspect-ratio: 1;
+    object-position: center 20%;
   }
+  .hobby { padding: 24px; }
+  .hobby--cricket,
+  .hobby--fifa,
+  .hobby--trail {
+    height: 350px;
+  }
+  .hobby--quiet {
+    --row: 118px;
+    --size: 0.82px;
+  }
+  .shelf {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 22px;
+  }
+  .shelf__item { font-size: 16px; }
 }
 
 @media (max-width: 359px) {
-  .hobby--cricket .hobby__art {
-    width: 112px;
-  }
-  .hobby__quiet {
-    column-gap: 10px;
-  }
-  .hobby__quiet li {
-    gap: 8px;
-    font-size: 15px;
-  }
-  .hobby__quiet svg {
-    width: 28px;
-    height: 28px;
-  }
+  .hobby--quiet { --size: 0.68px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hobby__ball,
-  .hobby--cricket .hobby__art {
+  .weights__note,
+  .weights__hoist,
+  .weights__plate,
+  .weights__pin,
+  .weights__pin span {
     transition: none;
   }
 }
@@ -3970,6 +4239,32 @@ h1, h2, h3, h4, h5, h6,
   margin-bottom: 18px;
 }
 
+/* Logos that open the organisation's site: a small lift on hover. */
+.org-link {
+  display: inline-flex;
+  border-radius: 6px;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.org-link:hover {
+  opacity: 0.78;
+  transform: translateY(-1px);
+}
+
+.org-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-link {
+    transition: none;
+  }
+  .org-link:hover {
+    transform: none;
+  }
+}
+
 /* A set height: an SVG with only a viewBox has no size of its own. */
 .org-logo img {
   display: block;
@@ -4006,11 +4301,16 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 28px;
 }
 
+.degree__seal-link {
+  align-self: flex-start;
+  margin-bottom: 28px;
+}
+
 /* The source seal is 100px square, so it stays small enough to be sharp. */
 .degree__seal {
+  display: block;
   width: 68px;
   height: 68px;
-  margin-bottom: 28px;
   mix-blend-mode: multiply;
 }
 

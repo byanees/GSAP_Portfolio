@@ -99,6 +99,8 @@ export const ABOUT = {
         title: "Experience",
         lead: `Building fintech, telecom, and government systems since ${PROFILE.since}.`,
         payrollLabel: "Payroll by",
+        /** Read after an organisation's name on its logo link. */
+        siteLabel: "website (opens in a new tab)",
         stackLabel: "Worked with",
         impactLabel: "Impact",
         moreLabel: "View details",
@@ -129,9 +131,10 @@ export const ABOUT = {
         verifyLabel: "Verify",
         pdfLabel: "PDF",
         newTabLabel: "(opens in a new tab)",
+        siteLabel: "website (opens in a new tab)",
         languagesTitle: "Languages",
     },
-    /** Life away from work. Each `key` has its own drawing in AboutOutside. */
+    /** Life away from work. Each `key` has its own drawing in dev/outside. */
     outside: {
         eyebrow: "off the clock",
         title: "Outside work",
@@ -146,6 +149,19 @@ export const ABOUT = {
             { key: "fifa", name: "FIFA", detail: "My football happens on a controller." },
             { key: "trail", name: "Running & hiking", detail: "An occasional run, an occasional hike." },
         ],
+        /** Shown after the pin moves. One plate for each day of the week. */
+        weightStack: {
+            label: "Plates on the weight stack",
+            plates: [
+                { count: "One plate.", line: "Just a warm-up." },
+                { count: "Two plates.", line: "A slow week." },
+                { count: "Three plates.", line: "Getting there." },
+                { count: "Four plates.", line: "Close." },
+                { count: "Five plates.", line: "My week, almost." },
+                { count: "Six plates.", line: "Showing off." },
+                { count: "Seven plates.", line: "Even I rest." },
+            ],
+        },
         quiet: {
             name: "Quieter hours",
             items: [

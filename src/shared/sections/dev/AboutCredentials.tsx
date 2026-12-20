@@ -78,7 +78,15 @@ export default function AboutCredentials() {
 
                 <div className="cred-wall" data-reveal-group>
                     <article className="degree" data-reveal>
-                        <img className="degree__seal" {...EDUCATION.logo} alt="" loading="lazy" decoding="async" />
+                        <a
+                            className="org-link degree__seal-link"
+                            href={EDUCATION.schoolUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${EDUCATION.school} ${COPY.siteLabel}`}
+                        >
+                            <img className="degree__seal" {...EDUCATION.logo} alt="" loading="lazy" decoding="async" />
+                        </a>
                         <h3 className="degree__title">{EDUCATION.degree}</h3>
                         <p className="degree__school">{EDUCATION.school}</p>
                         <p className="degree__period">{EDUCATION.period}</p>

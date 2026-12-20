@@ -79,6 +79,24 @@ test("each Anthropic certificate links to its verification page", async ({ page 
   await expect(page.getByRole("link", { name: /Claude Code in Action.*Verify/ })).toHaveAttribute("href", /^https:\/\/verify\.skilljar\.com\/c\//);
 });
 
+test("each company and university logo links to its own site", async ({ page }) => {
+  await page.goto("/about");
+  for (const [name, href] of [
+    ["Systems Limited", "https://www.systemsltd.com"],
+    ["Axian Group", "https://www.axian-group.com"],
+    ["DPL", "https://www.dplit.com"],
+    ["Axontick Technologies", "https://www.axontick.com"],
+    ["LantroTech", "https://www.lantrotech.com"],
+    ["Bytewise", "https://www.bytewiseltd.com"],
+    ["COMSATS University Islamabad", "https://www.comsats.edu.pk"],
+  ]) {
+    const link = page.getByRole("link", { name: `${name} website (opens in a new tab)`, includeHidden: true });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+});
+
 test("each security certificate opens its own PDF", async ({ page, request }) => {
   await page.goto("/about");
   for (const name of [/Cybersecurity Essentials V3.*PDF/, /OWASP 2021.*PDF/]) {
@@ -97,4 +115,57 @@ test("opening a question closes the one that was open", async ({ page }) => {
   await items.nth(2).locator("summary").click();
   await expect(items.nth(2).locator(".faq-chat__reply")).toBeVisible();
   await expect(items.nth(0)).not.toHaveAttribute("open", "");
+});
+
+test("the weight stack's line shows only once the pin has moved", async ({ page, health }) => {
+  // It waits out the line's own 4.5s fade, so it needs more than the usual time.
+  test.setTimeout(60_000);
+  await page.goto("/about");
+  await settle(page);
+
+  const note = page.locator(".weights__note");
+  await page.locator(".weights").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("radio", { name: "Five plates" })).toBeChecked();
+  await expect(note).toHaveCSS("opacity", "0");
+  await expect(note).toBeEmpty();
+
+  await page.locator(".weights__plate").nth(1).click();
+  await expect(page.getByRole("radio", { name: "Two plates" })).toBeChecked();
+  await expect(note).toHaveText("Two plates. A slow week.");
+  await expect(note).toHaveCSS("opacity", "1");
+  // It leaves again by itself.
+  await expect(note).toHaveCSS("opacity", "0", { timeout: 8000 });
+
+  await page.keyboard.press("ArrowDown");
+  await expect(note).toHaveText("Three plates. Getting there.");
+
+  // Dragging the pin to the last plate, once the stack is back down. Centered
+  // first, so the floating nav cannot sit over the pin.
+  await page.locator(".weights").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const pin = page.locator(".weights__pin");
+  await expect(pin).not.toHaveClass(/is-(up|out)/);
+  const knob = (await pin.boundingBox())!;
+  const last = (await page.locator(".weights__plate").nth(6).boundingBox())!;
+  await page.mouse.move(knob.x + knob.width - 22, knob.y + knob.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(last.x + last.width, last.y + last.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole("radio", { name: "Seven plates" })).toBeChecked();
+
+  expectHealthy(health);
+});
+
+test("the FIFA card scores, then goes back to the start", async ({ page, health }) => {
+  await page.goto("/about");
+  await settle(page);
+
+  const card = page.locator(".hobby--fifa");
+  const ball = card.locator('[data-part="ball"]');
+  const start = await ball.getAttribute("transform");
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect(card.locator('[data-part="letter"]').first()).toHaveCSS("opacity", "1", { timeout: 10_000 });
+  await expect(ball).toHaveAttribute("transform", start!, { timeout: 10_000 });
+
+  expectHealthy(health);
 });

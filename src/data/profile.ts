@@ -70,16 +70,19 @@ export const PROFILE = {
 
 type Highlight = { value: string; label: string };
 
+export type OrgLogo = { name: string; url: string; src: string; width: number; height: number };
+
 export type ExperienceItem = {
   period: string;
   company: string;
   /** The employer's site, for the Person schema's worksFor. */
   companyUrl?: string;
-  /** Employer logos, transparent so they sit straight on the card. */
-  logos?: { src: string; width: number; height: number }[];
+  /** Employer logos, transparent so they sit straight on the card. Each links
+   *  to that company's own site. */
+  logos?: OrgLogo[];
   role: string;
   /** Who paid the salary, where that was not `company`. Shown as their logo. */
-  payroll?: { name: string; logo: { src: string; width: number; height: number } };
+  payroll?: { name: string; url: string; logo: { src: string; width: number; height: number } };
   location: string;
   current?: boolean;
   summary: string;
@@ -93,7 +96,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "Systems Limited",
     companyUrl: "https://www.systemsltd.com",
     // The white version: the current role sits on the dark card.
-    logos: [{ src: "/assets/imgs/orgs/systems.svg", width: 202, height: 52 }],
+    logos: [{ name: "Systems Limited", url: "https://www.systemsltd.com", src: "/assets/imgs/orgs/systems.svg", width: 202, height: 52 }],
     role: "Full Stack Engineer",
     location: "Islamabad, PK",
     current: true,
@@ -109,9 +112,9 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "Aug 2024 – Jan 2026",
     company: "Axian Group",
-    logos: [{ src: "/assets/imgs/orgs/axian.webp", width: 415, height: 160 }],
+    logos: [{ name: "Axian Group", url: "https://www.axian-group.com", src: "/assets/imgs/orgs/axian.webp", width: 415, height: 160 }],
     role: "Software Engineer",
-    payroll: { name: "DPL", logo: { src: "/assets/imgs/orgs/dpl.webp", width: 388, height: 96 } },
+    payroll: { name: "DPL", url: "https://www.dplit.com", logo: { src: "/assets/imgs/orgs/dpl.webp", width: 388, height: 96 } },
     location: "Islamabad, PK",
     summary:
       "Led development of enterprise telecom agent apps for Tanzania and Togo, managing a small engineering team: SIM registration, SIM swap, re-identification, and airtime and bundle subscriptions, plus the payment and messaging systems behind them.",
@@ -125,7 +128,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "Dec 2023 – Aug 2024",
     company: "Axontick Technologies",
-    logos: [{ src: "/assets/imgs/orgs/axontick.webp", width: 128, height: 128 }],
+    logos: [{ name: "Axontick Technologies", url: "https://www.axontick.com", src: "/assets/imgs/orgs/axontick.webp", width: 128, height: 128 }],
     role: "Full Stack Developer",
     location: "Remote",
     summary:
@@ -141,8 +144,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "Mar 2023 – Aug 2023",
     company: "LantroTech & Bytewise",
     logos: [
-      { src: "/assets/imgs/orgs/lantrotech.webp", width: 256, height: 160 },
-      { src: "/assets/imgs/orgs/bytewise.webp", width: 251, height: 56 },
+      { name: "LantroTech", url: "https://www.lantrotech.com", src: "/assets/imgs/orgs/lantrotech.webp", width: 256, height: 160 },
+      { name: "Bytewise", url: "https://www.bytewiseltd.com", src: "/assets/imgs/orgs/bytewise.webp", width: 251, height: 56 },
     ],
     role: "Web Developer & MERN Stack Fellow",
     location: "Islamabad, PK",
@@ -248,6 +251,7 @@ export const STACK_PRINCIPLES = ["Clean Architecture", "Domain-driven design", "
 export const EDUCATION = {
   degree: "BS Computer Science",
   school: "COMSATS University Islamabad",
+  schoolUrl: "https://www.comsats.edu.pk",
   logo: { src: "/assets/imgs/orgs/comsats.webp", width: 100, height: 100 },
   period: "Sept 2020 – June 2024",
   coursework: [
