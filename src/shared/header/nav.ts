@@ -12,15 +12,15 @@ export type NavItem = {
   index: string;
 };
 
-export const NAV_LINKS: NavItem[] = PAGES.map((p, i) => ({
+export const NAV_LINKS: NavItem[] = PAGES.filter((p) => !p.hideInMenu).map((p, i) => ({
   to: p.to,
   label: p.menuLabel ?? p.label,
   index: String(i + 1).padStart(2, "0"),
 }));
 
-/** Index of the link the path belongs to; "/portfolio/x" counts as Portfolio. */
+/** Index of the link the path belongs to; "/portfolio/x" counts as Portfolio.
+ *  The home page has no menu link, so it gets -1. */
 export function activeIndex(pathname: string) {
-  if (pathname === "/") return 0;
   return NAV_LINKS.findIndex((l) => l.to !== "/" && (pathname === l.to || pathname.startsWith(`${l.to}/`)));
 }
 

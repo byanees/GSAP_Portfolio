@@ -3,6 +3,7 @@ import RevealText from "@/shared/effects/RevealText";
 import { HOME } from "@/data/pages/home";
 import { PROFILE } from "@/data/profile";
 import { RECOMMENDATIONS } from "@/data/recommendations";
+import Eyebrow from "./Eyebrow";
 import { ARROW_SVG } from "./icons";
 
 function initials(name: string) {
@@ -48,6 +49,7 @@ export default function Recommendations({ muted = false }: { muted?: boolean }) 
             <div className="container">
                 <div className="row align-items-end g-4 pb-50">
                     <div className="col-lg-7">
+                        <Eyebrow>{HOME.recommendations.eyebrow}</Eyebrow>
                         <h2 className="h3 reveal-text mb-0">
                             <RevealText>{HOME.recommendations.title}</RevealText>
                         </h2>

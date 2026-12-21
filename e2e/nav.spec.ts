@@ -15,21 +15,21 @@ async function expectUnfolded(page: import("@playwright/test").Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/portfolio");
   await settle(page);
   await page.mouse.move(1300, 600);
 });
 
 test("the pill is the full menu at the top of a page", async ({ page, health }) => {
   await expectUnfolded(page);
-  await expect(page.locator(".site-nav__link.active")).toHaveText("About Me");
+  await expect(page.locator(".site-nav__link.active")).toHaveText("Portfolio");
   expectHealthy(health);
 });
 
 test("scrolling folds the pill to the current page; hover unfolds it", async ({ page }) => {
   await wheel(page, 1500);
   await expectFolded(page);
-  await expect(page.locator(".site-nav__now-label")).toHaveText("About Me");
+  await expect(page.locator(".site-nav__now-label")).toHaveText("Portfolio");
 
   await page.locator(".site-nav__pill").hover();
   await expectUnfolded(page);
@@ -69,9 +69,9 @@ test("a clicked link doesn't stay highlighted after navigating away from it", as
   await page.locator('.site-nav__link[href="/blog"]').click();
   await expect(page).toHaveURL(/\/blog$/);
   await page.mouse.move(1300, 600);
-  const about = await page.locator('.site-nav__link[href="/about"]').evaluate((el) => getComputedStyle(el).color);
+  const portfolio = await page.locator('.site-nav__link[href="/portfolio"]').evaluate((el) => getComputedStyle(el).color);
   const blog = await page.locator('.site-nav__link[href="/blog"]').evaluate((el) => getComputedStyle(el).color);
-  expect(blog).not.toBe(about);
+  expect(blog).not.toBe(portfolio);
 });
 
 test("keyboard focus unfolds a folded pill", async ({ page }) => {

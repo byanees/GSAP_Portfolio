@@ -8,7 +8,7 @@ const paths = sitemapPaths();
 
 test("the sitemap lists the site's pages", () => {
   expect(paths.length).toBeGreaterThanOrEqual(15);
-  expect(paths).toEqual(expect.arrayContaining(["/", "/about", "/portfolio", "/blog", "/contact"]));
+  expect(paths).toEqual(expect.arrayContaining(["/", "/portfolio", "/blog", "/contact"]));
 });
 
 for (const path of paths) {

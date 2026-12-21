@@ -166,7 +166,7 @@ export function caseStudySchema(cs: CaseStudy) {
   };
 }
 
-/** The home page. Its main entity is the Person, which is what someone
+/** The old home page (unrouted). Its main entity is the Person, which is what someone
  *  searching the name is looking for. */
 export function homePageSchema(description: string) {
   return {
@@ -183,18 +183,22 @@ export function homePageSchema(description: string) {
   };
 }
 
-/** The About page, as a profile of the Person rather than a generic WebPage. */
-export function profilePageSchema() {
+/** The home page, which is the About page: a profile of the Person rather
+ *  than a generic WebPage. */
+export function profilePageSchema(description: string) {
   return {
     "@type": "ProfilePage",
-    "@id": `${SITE_URL}/about#profile`,
-    url: absoluteUrl("/about"),
-    name: `About ${PROFILE.name}`,
+    "@id": `${SITE_URL}/#profile`,
+    url: absoluteUrl("/"),
+    name: SITE_NAME,
+    description,
     inLanguage: "en",
+    about: { "@id": PERSON_ID },
+    primaryImageOfPage: absoluteUrl(OG_IMAGE),
     mainEntity: { "@id": PERSON_ID },
     isPartOf: { "@id": WEBSITE_ID },
     // The FAQ at the foot of the page, published as its own FAQPage node.
-    hasPart: { "@id": `${SITE_URL}/about#faq` },
+    hasPart: { "@id": `${SITE_URL}/#faq` },
   };
 }
 

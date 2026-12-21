@@ -12,7 +12,7 @@ for (const { when, utc, opacity, other, after } of [
 ]) {
   test(`portrait shows the ${when} photo when it is ${when} in Islamabad`, async ({ page, health }) => {
     await page.clock.install({ time: new Date(utc) });
-    await page.goto("/about");
+    await page.goto("/");
     await settle(page);
 
     const day = page.locator(".about-portrait__day");
@@ -31,7 +31,7 @@ for (const { when, utc, opacity, other, after } of [
 
 test("hovering the portrait shows the other photo, and leaving restores it", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-15T07:00:00Z") });
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
 
   const day = page.locator(".about-portrait__day");
@@ -49,7 +49,7 @@ test("hovering the portrait shows the other photo, and leaving restores it", asy
 
 test("scrolling the portrait under a still cursor keeps the right photo", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-15T07:00:00Z") });
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
 
   const card = page.locator(".about-portrait");
@@ -66,7 +66,7 @@ test.describe("for a visitor in New York", () => {
 
   test("the portrait caption gives the time difference", async ({ page }) => {
     await page.clock.install({ time: new Date("2026-01-15T07:00:00Z") });
-    await page.goto("/about");
+    await page.goto("/");
     await settle(page);
     await expect(page.locator(".about-portrait__caption")).toContainText("12:00 pm in Islamabad");
     await expect(page.locator(".about-portrait__caption")).toContainText("10 hours ahead of you");
@@ -74,13 +74,13 @@ test.describe("for a visitor in New York", () => {
 });
 
 test("each Anthropic certificate links to its verification page", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/");
   await expect(page.getByRole("link", { name: /Claude Platform 101.*Verify/ })).toHaveAttribute("href", /^https:\/\/academy\.claude\.com\/verify\//);
   await expect(page.getByRole("link", { name: /Claude Code in Action.*Verify/ })).toHaveAttribute("href", /^https:\/\/verify\.skilljar\.com\/c\//);
 });
 
 test("each company and university logo links to its own site", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/");
   for (const [name, href] of [
     ["Systems Limited", "https://www.systemsltd.com"],
     ["Axian Group", "https://www.axian-group.com"],
@@ -98,7 +98,7 @@ test("each company and university logo links to its own site", async ({ page }) 
 });
 
 test("each security certificate opens its own PDF", async ({ page, request }) => {
-  await page.goto("/about");
+  await page.goto("/");
   for (const name of [/Cybersecurity Essentials V3.*PDF/, /OWASP 2021.*PDF/]) {
     const href = await page.getByRole("link", { name }).getAttribute("href");
     const res = await request.get(href!);
@@ -108,7 +108,7 @@ test("each security certificate opens its own PDF", async ({ page, request }) =>
 });
 
 test("opening a question closes the one that was open", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
   const items = page.locator(".faq-chat__item");
   await expect(items.nth(0)).toHaveAttribute("open", "");
@@ -120,7 +120,7 @@ test("opening a question closes the one that was open", async ({ page }) => {
 test("the weight stack's line shows only once the pin has moved", async ({ page, health }) => {
   // It waits out the line's own 4.5s fade, so it needs more than the usual time.
   test.setTimeout(60_000);
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
 
   const note = page.locator(".weights__note");
@@ -156,7 +156,7 @@ test("the weight stack's line shows only once the pin has moved", async ({ page,
 });
 
 test("the FIFA card scores, then goes back to the start", async ({ page, health }) => {
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
 
   const card = page.locator(".hobby--fifa");

@@ -11,8 +11,7 @@ export const NOT_FOUND = {
     linksLabel: "Where you probably meant to go",
     /** Why someone would pick each page, by path. */
     destinations: {
-        "/": "The short version: what I build, and what it runs in production.",
-        "/about": "Experience, the stack I work in, and how I approach a system.",
+        "/": "Who I am: experience, the stack I work in, and what colleagues say.",
         "/portfolio": "Case studies: Request to Pay, the bulk notification scheduler, Redis multiplexing, and more.",
         "/blog": "Notes on backend work, payments, and .NET, written while building.",
         "/contact": "Email, LinkedIn, and what I'm currently open to.",

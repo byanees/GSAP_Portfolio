@@ -7,7 +7,6 @@
 // index.html and the web manifest, and it runs without the "@" alias.
 
 import { AVAILABILITY } from "../data/availability";
-import { METRICS } from "../data/metrics";
 import { PROFILE } from "../data/profile";
 
 /** The canonical origin. Everything absolute is built from it. No trailing slash. */
@@ -62,16 +61,12 @@ type RouteMeta = { title: string; description: string };
 // snippet on desktop. Each one names the person, the role, and something only
 // this page can answer, so it reads as a direct answer when quoted.
 export const ROUTE_META: Record<string, RouteMeta> = {
-  // The home and About titles carry the role first and the titles recruiters
+  // The home page is the About page. Its title carries the role first and the titles recruiters
   // search second (PROFILE.alsoKnownAs); the descriptions name the rest, so
   // every title the work answers to appears on a page that ranks for the name.
   "/": {
     title: `${PROFILE.name} — ${PROFILE.role}, Product & Backend`,
     description: `Full stack engineer at Systems Limited, ${PROFILE.city}. Product and backend engineer in C#, ASP.NET Core, and Angular for fintech, telco, and enterprise.`,
-  },
-  "/about": {
-    title: `About ${PROFILE.name} — ${PROFILE.role}`,
-    description: `${PROFILE.name}: full stack and product engineer at Systems Limited, ${METRICS.years} years on fintech, telecom, and government backends.`,
   },
   "/portfolio": {
     title: pageTitle("Fintech, Telco & Enterprise Case Studies"),

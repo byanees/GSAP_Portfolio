@@ -15,7 +15,6 @@ export type RouteEntry = {
 
 export const ROUTES: RouteEntry[] = [
   { path: "/", changefreq: "monthly", priority: 1.0 },
-  { path: "/about", changefreq: "monthly", priority: 0.9 },
   { path: "/portfolio", changefreq: "monthly", priority: 0.9 },
   { path: "/blog", changefreq: "weekly", priority: 0.8 },
   { path: "/contact", changefreq: "yearly", priority: 0.7 },

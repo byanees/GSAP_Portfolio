@@ -84,8 +84,7 @@ const SHARED_SOURCES = [
   "src/seo/siteConfig.ts",
 ];
 const ROUTE_SOURCES = {
-  "/": [...SHARED_SOURCES, "src/data/pages/home.ts", "src/data/caseStudies.ts", "src/data/recommendations.ts"],
-  "/about": [...SHARED_SOURCES, "src/data/pages/about.ts", "src/data/caseStudies.ts"],
+  "/": [...SHARED_SOURCES, "src/data/pages/about.ts", "src/data/caseStudies.ts", "src/data/recommendations.ts"],
   "/portfolio": [...SHARED_SOURCES, "src/data/pages/portfolio.ts", "src/data/pages/home.ts", "src/data/caseStudies.ts", "src/data/projects.ts"],
   "/contact": [...SHARED_SOURCES, "src/data/pages/contact.ts"],
 };
@@ -297,7 +296,7 @@ const postMeta = (p) => `[Read the post](${abs(`/blog/${p.slug}`)})
 
 /** A label for every route, so the page list is Markdown links (what the
  *  llms.txt convention expects) rather than bare URLs. */
-const PAGE_NAMES = { "/": "Home", "/about": "About", "/portfolio": "Portfolio", "/blog": "Blog", "/contact": "Contact" };
+const PAGE_NAMES = { "/": "Home (About)", "/portfolio": "Portfolio", "/blog": "Blog", "/contact": "Contact" };
 const PAGE_TITLES = new Map([
   ...CASE_STUDIES.map((c) => [`/portfolio/${c.slug}`, `Case study: ${c.title}`]),
   ...POSTS.map((p) => [`/blog/${p.slug}`, `Post: ${p.title}`]),
