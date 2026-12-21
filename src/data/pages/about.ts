@@ -44,8 +44,9 @@ export const FAQ: FaqItem[] = [
 
 export const ABOUT = {
     hero: {
-        kicker: "Muhammad Anees · Full Stack Engineer · Product & backend",
-        title: "About Me",
+        kicker: `${PROFILE.role} · Product & backend · ${PROFILE.city}`,
+        /** The home page's h1. */
+        title: PROFILE.name,
     },
     portrait: {
         /** "1:11 pm in Islamabad", then how far that is from the visitor. */

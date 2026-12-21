@@ -16,7 +16,7 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
-import { CTA } from "@/data/navigation";
+import { CTA, PAGES } from "@/data/navigation";
 import CommandPalette from "./CommandPalette";
 import { NOT_FOUND } from "@/data/pages/notFound";
 import { NAV_LINKS, activeIndex, useScrollLock, useScrollProgress, useScrolled } from "./nav";
@@ -156,8 +156,11 @@ export default function SiteHeader() {
   };
   const closePalette = useCallback(() => setPaletteOpen(false), []);
 
-  // An unknown route (the 404 page) belongs to no link, so say so rather than "Home".
-  const current = NAV_LINKS[active] ?? { to: "*", label: NOT_FOUND.navLabel };
+  // The home page has no menu link, so it takes its name from PAGES. An unknown
+  // route (the 404 page) belongs to no link, so say so rather than "Home".
+  const current =
+    NAV_LINKS[active] ??
+    (pathname === "/" ? { to: "/", label: PAGES[0].label } : { to: "*", label: NOT_FOUND.navLabel });
 
   return (
     <>

@@ -3,7 +3,7 @@
 import { expect, expectHealthy, settle, test } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/");
   await settle(page);
 });
 
@@ -22,7 +22,7 @@ test("the ring opens the sheet, locks scroll, and a link navigates and closes it
 });
 
 test("the pill shows the current page, and the desktop links stay hidden", async ({ page }) => {
-  await expect(page.locator(".site-nav__now-label")).toHaveText("About Me");
+  await expect(page.locator(".site-nav__now-label")).toHaveText("About");
   await expect(page.locator(".site-nav__links")).toBeHidden();
 });
 

@@ -12,11 +12,13 @@ export type Page = {
   menuLabel?: string;
   /** The page's name in the breadcrumb trail search engines show. */
   crumb: string;
+  /** Left out of the header menu. The logo already links home. */
+  hideInMenu?: boolean;
 };
 
 export const PAGES: Page[] = [
-  { to: "/", label: "Home", crumb: "Home" },
-  { to: "/about", label: "About", menuLabel: "About Me", crumb: "About" },
+  // The home page is the About page.
+  { to: "/", label: "About", crumb: "Home", hideInMenu: true },
   { to: "/portfolio", label: "Portfolio", crumb: "Work" },
   { to: "/blog", label: "Blog", crumb: "Notes" },
   { to: "/contact", label: "Contact", crumb: "Contact" },

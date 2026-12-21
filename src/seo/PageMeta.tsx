@@ -99,7 +99,7 @@ export default function PageMeta({
       <meta property="og:locale" content="en_US" />
       {ogType === "article" ? (
         <>
-          <meta property="article:author" content={absoluteUrl("/about")} />
+          <meta property="article:author" content={absoluteUrl("/")} />
           {publishedTime ? <meta property="article:published_time" content={publishedTime} /> : null}
           {modifiedTime ? <meta property="article:modified_time" content={modifiedTime} /> : null}
           {section ? <meta property="article:section" content={section} /> : null}

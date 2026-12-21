@@ -48,6 +48,7 @@ export const HOME = {
         cta: "All notes",
     },
     recommendations: {
+        eyebrow: "recommendations",
         title: "What colleagues say",
         cta: "Read them on LinkedIn",
         /** Toggle on long quotes, phones only. */

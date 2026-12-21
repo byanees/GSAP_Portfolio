@@ -8,7 +8,7 @@ import { expect, settle, sitemapPaths, test } from "./helpers";
 const paths = (() => {
   const all = sitemapPaths();
   const pick = (prefix: string) => all.find((p) => p.startsWith(prefix) && p !== prefix.slice(0, -1));
-  return ["/", "/about", "/portfolio", "/blog", "/contact", pick("/portfolio/")!, pick("/blog/")!];
+  return ["/", "/portfolio", "/blog", "/contact", pick("/portfolio/")!, pick("/blog/")!];
 })();
 
 for (const path of paths) {
