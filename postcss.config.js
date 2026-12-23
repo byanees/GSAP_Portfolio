@@ -4,9 +4,9 @@ import cssnano from "cssnano";
 const isProd = process.env.NODE_ENV === "production";
 
 /**
- * The Orisa theme stylesheet carries rules for ~15 header, footer and homepage
- * variants this site never renders. Purging against the actual source keeps the
- * shipped CSS to what these five pages use.
+ * Purging against the actual source keeps the shipped CSS to what the pages use.
+ * Class names have to be written out in the source: one put together from pieces
+ * ("n" + count) is not found, and its rules are stripped.
  *
  * Anything applied at runtime rather than written in JSX has to be safelisted,
  * or it will be stripped: Bootstrap's JS state classes and the classes our own
@@ -39,10 +39,12 @@ export default {
   plugins: isProd
     ? [
         purgecss({
-          content: ["./index.html", "./src/**/*.{ts,tsx}"],
+          content: ["./index.html", "./src/**/*.{ts,tsx,svg}"],
           defaultExtractor: (content) => content.match(/[\w-/:%.]+(?<!:)/g) || [],
           safelist,
-          variables: true,
+          // Custom properties are also set and read from script, where purging
+          // cannot see them.
+          variables: false,
           keyframes: true,
           // Vite runs PostCSS per stylesheet, so fonts.css is purged in
           // isolation: nothing in that file "uses" the faces it declares and

@@ -1,0 +1,269 @@
+.hero {
+    --hh: calc(max(100vh, 720px) - 24px);
+    --u: calc(var(--hh)/876);
+    --f: min(calc(var(--u) * 200), calc((100vw - 24px - var(--u) * 610) / 5));
+    padding: 12px;
+}
+/* everything hangs off the photo: --hh is the sky's height, --u is one pixel of the 1440 x 900 drawing, so the name always clears the face */
+.sky {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    bottom: 12px;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #c6c5c9;
+    color: var(--n950);
+}
+.lay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.lay img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+}
+/* past the photo's right edge its own blur carries on, mirrored, so an ultrawide screen has no seam */
+.lay .ext {
+    left: calc(var(--hh) * 2.2857 - 2px);
+    width: calc(var(--hh) * 3.2);
+    transform: scaleX(-1);
+}
+.night {
+    opacity: 0;
+}
+.name {
+    position: absolute;
+    font-weight: 600;
+    left: calc(var(--u) * 566);
+    top: calc(var(--u) * 132);
+    font-size: var(--f);
+    line-height: 0.94;
+    pointer-events: none;
+}
+.arc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+.sun {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--n0);
+    cursor: grab;
+    touch-action: none;
+    box-shadow: 0 10px 30px -6px rgba(19, 19, 22, 0.35);
+}
+.sun:active {
+    cursor: grabbing;
+}
+.info {
+    position: absolute;
+    left: min(calc(var(--u) * 760), calc(100vw - 508px));
+    right: 44px;
+    bottom: calc(var(--u) * 40);
+    color: var(--n0);
+    z-index: 4;
+}
+.info .role {
+    font-size: min(max(calc(var(--u) * 28), 22px), 40px);
+}
+.info .lead {
+    margin-top: 4px;
+    max-width: 28em;
+    font-size: min(max(calc(var(--u) * 20), 17px), 28px);
+}
+.info .acts {
+    margin-top: 24px;
+}
+.info .b1 {
+    background: var(--n0);
+    color: var(--n950);
+}
+.info .b1 .chip {
+    background: var(--n950);
+    color: var(--n0);
+}
+.info .b1:hover .chip {
+    background: var(--teal);
+    color: var(--n950);
+}
+.info .b2 {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.5);
+    color: var(--n0);
+}
+.info .b2 .chip {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+.time {
+    position: absolute;
+    right: 44px;
+    top: calc(var(--u) * 488);
+    text-align: right;
+    z-index: 4;
+    color: var(--n0);
+}
+.time strong {
+    white-space: nowrap;
+    display: block;
+    font-size: min(max(calc(var(--u) * 28), 20px), 40px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+.time span {
+    font-size: min(max(calc(var(--u) * 15), 14px), 20px);
+}
+.scr {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62%;
+    background: linear-gradient(180deg, rgba(15, 15, 15, 0), rgba(15, 15, 15, 0.55));
+}
+/* taller than wide, or nearly: the name goes above and the photo below */
+@media (max-width: 700px), (max-aspect-ratio: 11/10) {
+    .hero {
+        --stack: 1;
+        --f: min(calc((100vw - 48px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
+    }
+    .lay {
+        background: linear-gradient(180deg, #c6c7ca 0, #c6c7ca 38%, rgba(198, 199, 202, 0) 38%);
+    }
+    .lay.night {
+        background: linear-gradient(180deg, #345a8b 0, #345a8b 38%, rgba(52, 90, 139, 0) 38%);
+    }
+    .lay .ext {
+        display: none;
+    }
+    .lay img {
+        height: 62%;
+        left: min(0px, calc(50vw - 12px - var(--hh) * 0.36));
+    }
+    .name {
+        left: 24px;
+        top: 92px;
+    }
+    .time {
+        right: 32px;
+        top: calc(var(--f) * 1.88 + 114px);
+        color: inherit;
+    }
+    .info {
+        left: 32px;
+        right: 32px;
+        bottom: 32px;
+    }
+    .lay.day::after,
+    .night-photo::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 37.9%;
+        height: 130px;
+        background: linear-gradient(180deg, #c6c7ca, rgba(198, 199, 202, 0));
+    }
+    .night-photo::after {
+        background: linear-gradient(180deg, #345a8b, rgba(52, 90, 139, 0));
+    }
+}
+@media (max-width: 700px) {
+    .hero {
+        --hh: calc(max(100vh, 760px) - 16px);
+        padding: 8px;
+    }
+    .sky {
+        left: 8px;
+        right: 8px;
+        top: 8px;
+        bottom: 8px;
+        border-radius: 24px;
+    }
+    .nav {
+        padding: 0 20px;
+        top: 20px;
+    }
+    .lay img {
+        left: -92px;
+    }
+    .name {
+        left: 14px;
+    }
+    .time {
+        right: auto;
+        left: 16px;
+        top: 246px;
+        text-align: left;
+    }
+    .time strong {
+        font-size: 18px;
+    }
+    .time span {
+        font-size: 14px;
+    }
+    .info {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+    }
+    .info .role {
+        font-size: 20px;
+    }
+    .info .lead {
+        display: none;
+    }
+    .info .acts {
+        margin-top: 12px;
+    }
+    .sun {
+        width: 52px;
+        height: 52px;
+        margin: -26px 0 0 -26px;
+    }
+}
+/* The light: the day photo, the night one over it, the name, then the same
+   photos cut round him so the name passes behind his head. Kept last, since the
+   small-screen rules above paint a sky behind every .night layer. */
+.sky {
+    isolation: isolate;
+}
+.lay.day,
+.lay.night {
+    z-index: 0;
+}
+.lay.day-cut,
+.lay.night-cut {
+    z-index: 1;
+    background: none;
+    pointer-events: none;
+}
+.scr {
+    z-index: 2;
+    pointer-events: none;
+}
+/* the script puts it where the sun is now */
+.sun:not([style]) {
+    visibility: hidden;
+}

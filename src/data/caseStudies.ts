@@ -6,7 +6,7 @@ import { METRICS } from "./metrics";
 
 export type Result = { value: string; label: string };
 
-export type CaseStudy = {
+export type ProjectFacts = {
   slug: string;
   /** Real problem domain, shown as the card's category label. */
   domain: string;
@@ -28,15 +28,34 @@ export type CaseStudy = {
   stack: string[];
 };
 
+/** The small working model that opens a case study or a note. */
+export type ModelName = "agentic" | "rtp" | "scheduler" | "promote" | "bus" | "certificate" | "dashboards" | "redis" | "tlv";
+
+/** What a case study needs to stand on the portfolio page. A project told
+ *  inside a note (NOTE_PROJECTS) has none of it. */
+export type CaseStudy = ProjectFacts & {
+  /** Its id on the portfolio page: /portfolio#request-to-pay. */
+  anchor: string;
+  /** Its name in the menu and in the list beside the projects. */
+  shortTitle: string;
+  /** The one result that stands for it. */
+  outcome: Result;
+  model: ModelName;
+};
+
 export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "supervised-agentic-delivery",
+    anchor: "agentic",
+    shortTitle: "Supervised agentic delivery",
+    outcome: { value: "40+", label: "production incidents handled under an 8-hour SLA" },
+    model: "agentic",
     domain: "Agentic AI",
     title: "Supervised Agentic Delivery",
     seoTitle: "Supervised Agentic Delivery: LLM Agents on Production Code",
     company: "Systems Limited",
     role: "Full Stack Engineer",
-    period: "2026 – Present",
+    period: "2026 - Present",
     featured: true,
     summary:
       "Three mode agents, picked by the work item. The agent does everything I can undo; merges, migrations, and database writes stay with me. Runs in Cursor, Claude Code, or any other agent.",
@@ -63,12 +82,16 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "request-to-pay",
+    anchor: "request-to-pay",
+    shortTitle: "Request to Pay",
+    outcome: { value: METRICS.merchants, label: "merchants adopted it" },
+    model: "rtp",
     domain: "Payments",
     title: "Request to Pay over App and USSD",
     seoTitle: "Request to Pay: Idempotent Payments over App and USSD",
     company: "Axian Group",
     role: "Software Engineer, led Request to Pay delivery",
-    period: "2024 – 2026",
+    period: "2024 - 2026",
     featured: true,
     summary:
       "Led delivery of Request to Pay: a merchant requests money from a customer, who can pay from a push notification or a USSD prompt, and can never pay twice.",
@@ -88,12 +111,16 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "bulk-push-notification-scheduler",
+    anchor: "scheduler",
+    shortTitle: "Bulk push scheduler",
+    outcome: { value: METRICS.notificationsPerRun, label: `notifications per run, in ${METRICS.runMinutes} minutes` },
+    model: "scheduler",
     domain: "Messaging at scale",
     title: "Bulk Push Notification Scheduler",
     seoTitle: "Sending 800k Push Notifications per Run in .NET",
     company: "Axian Group",
     role: "Software Engineer",
-    period: "2024 – 2026",
+    period: "2024 - 2026",
     featured: true,
     summary:
       `Built the scheduler behind bulk push campaigns: ${METRICS.notificationsPerRun} notifications per run in ${METRICS.runMinutes} minutes, read in chunks and sent with controlled parallelism to Android (FCM) and Huawei devices.`,
@@ -116,41 +143,17 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: [".NET", "Schedulers", "Semaphore", "FCM", "HMS Push"],
   },
   {
-    slug: "redis-connection-multiplexing",
-    domain: "Reliability",
-    title: "Redis Connection Multiplexing",
-    seoTitle: "Redis Connection Multiplexing in .NET for a Telco App",
-    company: "Axian Group",
-    role: "Software Engineer, Mixx Tanzania app",
-    period: "2024 – 2026",
-    region: "Tanzania",
-    featured: true,
-    summary:
-      "In the Mixx Tanzania app, every Redis call was opening its own connection. At peak that went past the connection limit and caused downtime, so I replaced it with one shared, multiplexed connection.",
-    metaDescription:
-      "Every Redis call in the Mixx Tanzania app opened its own connection, hitting the limit at peak. One shared, multiplexed connection ended the downtime.",
-    problem:
-      "Each request created a new Redis connection. During peak traffic, with 600k+ concurrent sessions, the connection count went past the limit, causing timeouts, runtime errors, and downtime in the Mixx Tanzania app.",
-    built: [
-      "Traced the peak-time timeouts to connection handling: every Redis call opened a new connection instead of reusing one",
-      "Replaced it with a single, long-lived multiplexed connection shared across the application, so concurrent commands are pipelined over the same connection",
-      "Created that connection once for the application's lifetime instead of per request, so the connection count stays flat however busy it gets",
-      "Eliminated the timeout errors during peak traffic and made the platform noticeably more stable",
-    ],
-    results: [
-      { value: METRICS.concurrentSessions, label: "concurrent sessions without running out of connections" },
-      { value: "Zero", label: "Redis timeout errors at peak after the change" },
-    ],
-    stack: [".NET", "Redis", "Connection multiplexing"],
-  },
-  {
     slug: "preprod-image-promotion",
+    anchor: "promote",
+    shortTitle: "Build once, promote",
+    outcome: { value: "99%", label: "fewer deployment errors" },
+    model: "promote",
     domain: "DevOps",
     title: "Build Once, Promote to Production",
     seoTitle: "Build Once, Promote to Production: Docker & Jenkins CI/CD",
     company: "Axian Group",
     role: "Backend lead, telco agent apps",
-    period: "2025 – 2026",
+    period: "2025 - 2026",
     summary:
       "Automated CI/CD for the telco agent apps with Docker and Jenkins. The image signed off in UAT on PreProd is the exact image that goes to production, under a new tag, which cut deployment errors by 99%.",
     metaDescription:
@@ -171,12 +174,16 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "otapp-bus-ticketing",
+    anchor: "bus",
+    shortTitle: "Bus ticketing",
+    outcome: { value: "One app", label: "for route, seat, payment and ticket" },
+    model: "bus",
     domain: "Third-party integration",
     title: "Bus Ticketing Inside the Mixx Tanzania App",
     seoTitle: "Bus Ticketing and Wallet Payments in the Mixx Tanzania App",
     company: "Axian Group",
     role: "Software Engineer",
-    period: "2024 – 2026",
+    period: "2024 - 2026",
     region: "Tanzania",
     summary:
       "Built bus ticketing into the Mixx Tanzania wallet app: pick a route, a bus and a seat, pay from the Mixx wallet, and get the ticket by email.",
@@ -196,12 +203,16 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "qualification-certificate-workflow",
+    anchor: "certificate",
+    shortTitle: "Certificate workflow",
+    outcome: { value: "3 roles", label: "one decision on record" },
+    model: "certificate",
     domain: "Enterprise workflow",
     title: "Qualification Certificate Workflow",
     seoTitle: "Enterprise Approval Workflow on .NET and Angular",
     company: "Systems Limited",
     role: "Full Stack Engineer",
-    period: "2026 – Present",
+    period: "2026 - Present",
     summary:
       "Built the Qualification Certificate workflow end to end: an investor applies, an admin reviews, an approver decides, and an approved QC is reported to an external system and announced.",
     metaDescription:
@@ -222,14 +233,47 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     stack: [".NET 9", "ABP.io", "Angular", "DDD", "HyperPay"],
   },
-  {
+];
+
+/** Projects told inside a note instead of on the portfolio page, by the note's
+ *  slug. The note shows their results, role, and diagram. */
+export const NOTE_PROJECTS: Record<string, ProjectFacts> = {
+  "redis-connection-pool-exhaustion": {
+    slug: "redis-connection-multiplexing",
+    domain: "Reliability",
+    title: "Redis Connection Multiplexing",
+    seoTitle: "Redis Connection Multiplexing in .NET for a Telco App",
+    company: "Axian Group",
+    role: "Software Engineer, Mixx Tanzania app",
+    period: "2024 - 2026",
+    region: "Tanzania",
+    featured: true,
+    summary:
+      "In the Mixx Tanzania app, every Redis call was opening its own connection. At peak that went past the connection limit and caused downtime, so I replaced it with one shared, multiplexed connection.",
+    metaDescription:
+      "Every Redis call in the Mixx Tanzania app opened its own connection, hitting the limit at peak. One shared, multiplexed connection ended the downtime.",
+    problem:
+      "Each request created a new Redis connection. During peak traffic, with 600k+ concurrent sessions, the connection count went past the limit, causing timeouts, runtime errors, and downtime in the Mixx Tanzania app.",
+    built: [
+      "Traced the peak-time timeouts to connection handling: every Redis call opened a new connection instead of reusing one",
+      "Replaced it with a single, long-lived multiplexed connection shared across the application, so concurrent commands are pipelined over the same connection",
+      "Created that connection once for the application's lifetime instead of per request, so the connection count stays flat however busy it gets",
+      "Eliminated the timeout errors during peak traffic and made the platform noticeably more stable",
+    ],
+    results: [
+      { value: METRICS.concurrentSessions, label: "concurrent sessions without running out of connections" },
+      { value: "Zero", label: "Redis timeout errors at peak after the change" },
+    ],
+    stack: [".NET", "Redis", "Connection multiplexing"],
+  },
+  "one-api-per-dashboard-short-ttl": {
     slug: "backend-aggregation-layer",
     domain: "Platform & analytics",
     title: "Investor and Admin Dashboards: One API per Dashboard",
     seoTitle: "One API per Dashboard: .NET Aggregation Layer with Caching",
     company: "Systems Limited",
     role: "Full Stack Engineer",
-    period: "2026 – Present",
+    period: "2026 - Present",
     summary:
       "Nine dashboards, 4 for investors and 5 for admins, draw their data from another system's APIs. I centralised those calls in our ABP.io backend, so each dashboard makes one call, with a short-TTL cache in front.",
     metaDescription:
@@ -248,4 +292,4 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     stack: [".NET 9", "ABP.io", "Caching", "Angular"],
   },
-];
+};

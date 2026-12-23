@@ -84,11 +84,11 @@ const SHARED_SOURCES = [
   "src/seo/siteConfig.ts",
 ];
 const ROUTE_SOURCES = {
-  "/": [...SHARED_SOURCES, "src/data/pages/about.ts", "src/data/caseStudies.ts", "src/data/recommendations.ts"],
-  "/portfolio": [...SHARED_SOURCES, "src/data/pages/portfolio.ts", "src/data/pages/home.ts", "src/data/caseStudies.ts", "src/data/projects.ts"],
+  "/": [...SHARED_SOURCES, "src/data/pages/site.ts", "src/data/caseStudies.ts", "src/data/recommendations.ts"],
+  "/portfolio": [...SHARED_SOURCES, "src/data/pages/site.ts", "src/data/caseStudies.ts", "src/data/projects.ts"],
   "/contact": [...SHARED_SOURCES, "src/data/pages/contact.ts"],
 };
-const CASE_STUDY_SOURCES = [...SHARED_SOURCES, "src/data/pages/portfolio.ts", "src/data/caseStudies.ts", "src/data/diagrams.ts"];
+const CASE_STUDY_SOURCES = [...SHARED_SOURCES, "src/data/pages/site.ts", "src/data/caseStudies.ts", "src/data/diagrams.ts"];
 
 const newestPost = POSTS.map((p) => p.updated ?? p.date).sort().at(-1);
 

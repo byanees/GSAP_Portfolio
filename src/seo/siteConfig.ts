@@ -71,7 +71,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   "/portfolio": {
     title: pageTitle("Fintech, Telco & Enterprise Case Studies"),
     description:
-      "Fintech, telco, and enterprise case studies: agentic delivery with LLM agents, Request to Pay over USSD, 800k-notification runs, and Redis multiplexing.",
+      "Fintech, telco, and enterprise case studies: agentic delivery with LLM agents, Request to Pay over USSD, 800k-notification runs, and CI/CD that ships the tested image.",
   },
   "/blog": {
     title: pageTitle("Notes on .NET, Redis & Payments"),

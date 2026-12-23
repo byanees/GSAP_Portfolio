@@ -10,11 +10,11 @@ import { useLocation } from "react-router-dom";
  * position. (An earlier version reset the scroll after paint, which produced a
  * visible forced scroll on every navigation.)
  *
- * Links to an anchor (/page#section) are left alone, since jumping to the top
- * would defeat the point of the anchor.
+ * A link to an anchor (/page#section) goes to that section instead, on this page
+ * or a new one. The browser only does that by itself for a full page load.
  */
 export default function ScrollToTop() {
-    const { pathname, hash } = useLocation();
+    const { pathname, hash, key } = useLocation();
 
     useLayoutEffect(() => {
         // Stop the browser restoring the old offset on back/forward: a page
@@ -25,12 +25,16 @@ export default function ScrollToTop() {
     }, []);
 
     useLayoutEffect(() => {
-        if (hash) return;
+        const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (target) {
+            target.scrollIntoView();
+            return;
+        }
         // behavior: "instant" overrides html { scroll-behavior: smooth }, which
         // otherwise animates this into the visible forced scroll it replaced.
         // In-page anchor links keep the smooth behaviour.
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }, [pathname, hash]);
+    }, [pathname, hash, key]);
 
     return null;
 }

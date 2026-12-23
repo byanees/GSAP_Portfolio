@@ -48,6 +48,9 @@ export const PROFILE = {
   whatsapp: `https://wa.me/${PHONE_DIGITS}`,
   linkedin: "https://www.linkedin.com/in/byaneees/",
   github: "https://github.com/byanees",
+  /** Empty until the address is known. While it is, the footer and the contact
+   *  page show "Instagram" as a button that says the link is still to come. */
+  instagram: "",
   // upwork: "https://www.upwork.com/freelancers/~018e9a658c85846d75",
   cvUrl: "/assets/cv/Muhammad-Anees-Full-Stack-Engineer-CV.pdf",
   /** About page banner, one photo for each half of the Islamabad day. Each
@@ -92,7 +95,7 @@ export type ExperienceItem = {
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
-    period: "Jan 2026 – Present",
+    period: "Jan 2026 - Present",
     company: "Systems Limited",
     companyUrl: "https://www.systemsltd.com",
     // The white version: the current role sits on the dark card.
@@ -110,7 +113,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     stack: [".NET 9", "ABP.io", "Angular 20", "DDD", "HyperPay", "Cursor"],
   },
   {
-    period: "Aug 2024 – Jan 2026",
+    period: "Aug 2024 - Jan 2026",
     company: "Axian Group",
     logos: [{ name: "Axian Group", url: "https://www.axian-group.com", src: "/assets/imgs/orgs/axian.webp", width: 415, height: 160 }],
     role: "Software Engineer",
@@ -126,7 +129,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     stack: [".NET 8", "Microservices", "Redis", "EMV QR"],
   },
   {
-    period: "Dec 2023 – Aug 2024",
+    period: "Dec 2023 - Aug 2024",
     company: "Axontick Technologies",
     logos: [{ name: "Axontick Technologies", url: "https://www.axontick.com", src: "/assets/imgs/orgs/axontick.webp", width: 128, height: 128 }],
     role: "Full Stack Developer",
@@ -141,7 +144,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     stack: ["React", ".NET Core", "Stripe", "PassportJS"],
   },
   {
-    period: "Mar 2023 – Aug 2023",
+    period: "Mar 2023 - Aug 2023",
     company: "LantroTech & Bytewise",
     logos: [
       { name: "LantroTech", url: "https://www.lantrotech.com", src: "/assets/imgs/orgs/lantrotech.webp", width: 256, height: 160 },
@@ -201,7 +204,7 @@ export const STACK_LAYERS = [
     featured: ["Angular", "React"],
     after: ",",
     items: ["Angular", "React", "Next.js", "TypeScript", "Micro-frontends", "Redux Toolkit", "Tailwind CSS"],
-    usedIn: ["qualification-certificate-workflow", "backend-aggregation-layer"],
+    usedIn: ["qualification-certificate-workflow"],
   },
   {
     key: "services",
@@ -221,7 +224,7 @@ export const STACK_LAYERS = [
     featured: ["PostgreSQL", "SQL Server"],
     after: ",",
     items: ["PostgreSQL", "SQL Server", "MongoDB", "Redis", "RabbitMQ", "EF Core", "AWS SQS"],
-    usedIn: ["redis-connection-multiplexing"],
+    usedIn: [] as string[],
   },
   {
     key: "platform",
@@ -253,7 +256,7 @@ export const EDUCATION = {
   school: "COMSATS University Islamabad",
   schoolUrl: "https://www.comsats.edu.pk",
   logo: { src: "/assets/imgs/orgs/comsats.webp", width: 100, height: 100 },
-  period: "Sept 2020 – June 2024",
+  period: "Sept 2020 - June 2024",
   coursework: [
     "Data Structures & Algorithms",
     "Database Systems",
@@ -276,6 +279,12 @@ export type Certificate = {
 /** Course certificates, newest first. Dates are the ones printed on
  *  each certificate. */
 export const CERTIFICATIONS: Certificate[] = [
+  {
+    name: "Building with the Claude API",
+    issuer: "Anthropic",
+    issued: "2026-12-22",
+    url: "https://academy.claude.com/verify/395ad7b2052d5285c5c677b3cbbce876",
+  },
   {
     name: "Claude Platform 101",
     issuer: "Anthropic",
