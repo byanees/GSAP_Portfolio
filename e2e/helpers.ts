@@ -50,39 +50,11 @@ export async function settle(page: Page) {
   // React attaches after first paint, seconds later on a busy machine, and a
   // click before that does nothing. The menu button carries its props once live.
   await page.waitForFunction(() => {
-    const ring = document.querySelector(".site-nav__ring");
-    return !ring || Object.keys(ring).some((key) => key.startsWith("__reactProps"));
+    const menu = document.querySelector(".burger");
+    return !menu || Object.keys(menu).some((key) => key.startsWith("__reactProps"));
   });
   await page.waitForTimeout(600);
 }
 
-/** Computed width of an element, in whole pixels. */
-export function widthOf(page: Page, selector: string) {
-  return page.locator(selector).evaluate((el) => Math.round(parseFloat(getComputedStyle(el).width)));
-}
-
-/** Waits until the page has stopped scrolling (smooth wheel scrolling runs on
- *  after the wheel event, and would otherwise overlap the next step). */
-export async function scrollSettled(page: Page) {
-  let last = -1;
-  await expect
-    .poll(async () => {
-      const y = await page.evaluate(() => Math.round(window.scrollY));
-      const still = y === last;
-      last = y;
-      return still;
-    }, { intervals: [100] })
-    .toBe(true);
-}
-
-/** Scrolls with the mouse wheel, as a visitor would, and waits for it to stop. */
-export async function wheel(page: Page, dy: number) {
-  await page.mouse.wheel(0, dy);
-  await scrollSettled(page);
-}
-
-/** Jumps to a scroll position and waits until the page is there. */
-export async function scrollToY(page: Page, y: number) {
-  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y);
-}
+/** Scrolling is locked behind an open panel, and only then. */
+export const scrollLock = (page: Page) => page.evaluate(() => document.documentElement.style.overflow);
