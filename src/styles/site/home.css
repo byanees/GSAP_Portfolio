@@ -231,8 +231,20 @@ mark.lit {
 .bar .lit svg {
     color: var(--teal);
 }
+/* the row fades out before it reaches the button */
+.bar::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 220px;
+    background: linear-gradient(90deg, rgba(15, 15, 15, 0), var(--n950) 50%);
+    pointer-events: none;
+}
 #hold {
     position: absolute;
+    z-index: 1;
     right: 16px;
     top: 50%;
     height: 44px;
@@ -527,8 +539,12 @@ svg text {
         min-height: 52px;
         margin: 0 20px 0 0;
     }
-    .stub a {
+    .stub .btn {
+        width: auto;
         white-space: nowrap;
+    }
+    .h1 {
+        font-size: 100px;
     }
 }
 @media (max-width: 1000px) {
@@ -604,6 +620,9 @@ svg text {
         width: 26px;
         height: 26px;
     }
+    .bar::after {
+        display: none;
+    }
     #hold {
         top: auto;
         bottom: 12px;
@@ -660,6 +679,9 @@ svg text {
         flex-direction: column;
         align-items: stretch;
         padding: 26px 22px;
+    }
+    .stub .btn {
+        width: 100%;
     }
     .stub::before,
     .stub::after {

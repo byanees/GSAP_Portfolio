@@ -28,7 +28,7 @@ export default function RedisConnections() {
                         ) : (
                             <path
                                 key={i}
-                                d={`M20 ${y}H330`}
+                                d={`M20 ${y}H345`}
                                 stroke={i < LIMIT ? "#0f0f0f" : "#e3262b"}
                                 strokeWidth="3"
                                 strokeDasharray={i < LIMIT ? undefined : "3 9"}

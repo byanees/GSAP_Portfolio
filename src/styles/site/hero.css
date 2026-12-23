@@ -146,7 +146,7 @@
 @media (max-width: 700px), (max-aspect-ratio: 11/10) {
     .hero {
         --stack: 1;
-        --f: min(calc((100vw - 48px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
+        --f: min(calc((100vw - 76px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
     }
     .lay {
         background: linear-gradient(180deg, #c6c7ca 0, #c6c7ca 38%, rgba(198, 199, 202, 0) 38%);
@@ -192,6 +192,7 @@
 @media (max-width: 700px) {
     .hero {
         --hh: calc(max(100vh, 760px) - 16px);
+        --f: min(calc((100vw - 48px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
         padding: 8px;
     }
     .sky {
@@ -214,7 +215,7 @@
     .time {
         right: auto;
         left: 16px;
-        top: 246px;
+        top: calc(var(--f) * 1.88 + 120px);
         text-align: left;
     }
     .time strong {

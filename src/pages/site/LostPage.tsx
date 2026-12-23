@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PAGES } from "@/data/navigation";
 import { NOT_FOUND } from "@/data/pages/notFound";
@@ -7,11 +8,19 @@ import { TITLE_SUFFIX } from "@/seo/siteConfig";
 import { GoIcon, SendIcon } from "@/shared/elements/icons";
 import PillLink from "@/shared/elements/PillLink";
 
+const subscribe = () => () => {};
+
 /** The 404: a milestone that fell over, and the ones still standing. */
 export default function LostPage() {
     const { pathname } = useLocation();
+    // One file answers for every lost address, so only the browser knows which it is.
+    const lost = useSyncExternalStore(
+        subscribe,
+        () => pathname,
+        () => "",
+    );
     const { report } = NOT_FOUND;
-    const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent(report.subject)}&body=${encodeURIComponent(report.body(pathname))}`;
+    const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent(report.subject)}&body=${encodeURIComponent(report.body(lost))}`;
     return (
         <>
             <PageMeta title={`${NOT_FOUND.title}${TITLE_SUFFIX}`} description={NOT_FOUND.description} noindex />

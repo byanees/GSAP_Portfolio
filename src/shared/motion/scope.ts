@@ -32,11 +32,12 @@ export class Scope {
         target.addEventListener(type, fn as EventListener, { ...options, signal: this.abort.signal });
     }
 
-    /** requestAnimationFrame that never fires after the end. */
+    /** requestAnimationFrame that never fires after the end. `now` is
+     *  performance.now(), since a frame's own timestamp can run behind it. */
     frame(fn: (now: number) => void) {
-        const id = requestAnimationFrame((now) => {
+        const id = requestAnimationFrame(() => {
             this.cleanups.delete(stop);
-            fn(now);
+            fn(performance.now());
         });
         const stop = () => cancelAnimationFrame(id);
         this.cleanups.add(stop);

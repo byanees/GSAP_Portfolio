@@ -67,6 +67,8 @@
         400 16px/1.4 "DM Sans",
         sans-serif;
     overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: #535353 transparent;
     overscroll-behavior: contain;
 }
 .nd2::backdrop {
@@ -314,6 +316,7 @@
 .sr-l {
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: thin;
     overscroll-behavior: contain;
     padding: 6px 12px 16px;
 }

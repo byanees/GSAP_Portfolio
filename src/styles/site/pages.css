@@ -112,6 +112,8 @@ main a:not([class]):focus-visible,
     margin: 0;
     padding: 64px 32px 30px;
     overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #535353 transparent;
 }
 .p-body .p-code code {
     padding: 0;

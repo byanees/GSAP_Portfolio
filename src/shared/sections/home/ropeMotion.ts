@@ -196,6 +196,8 @@ export function hangTheReviews(rope: HTMLElement, scope: Scope) {
         weight = null;
         for (const s of swings) s.x = null;
         paint();
+        // The open card's width eases to its new size, so the thread follows it.
+        if (!scope.calm) go(900);
     };
     scope.on(window, "resize", fit);
     void document.fonts?.ready.then(() => {

@@ -922,6 +922,7 @@ a.paper[href]:hover,
 .qt svg {
     width: 150px;
     height: 110px;
+    overflow: visible;
 }
 .qt b {
     position: relative;
