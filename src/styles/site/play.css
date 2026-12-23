@@ -393,14 +393,15 @@ a.paper[href]:hover,
     background: var(--n950);
     color: var(--n0);
     display: grid;
-    grid-template-columns: 100px minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 32px;
     align-items: center;
 }
+/* The seal file is 100px wide, so it stays small enough to be sharp on a dense screen. */
 .pocket img {
     display: block;
-    width: 100px;
-    height: 100px;
+    width: 56px;
+    height: 56px;
 }
 .pocket h3 {
     margin: 0;
@@ -423,13 +424,9 @@ a.paper[href]:hover,
         gap: 0 14px;
     }
     .pocket {
-        grid-template-columns: 88px minmax(0, 1fr);
+        grid-template-columns: 56px minmax(0, 1fr);
         padding: 32px;
         gap: 20px 24px;
-    }
-    .pocket img {
-        width: 88px;
-        height: 88px;
     }
     .pocket h3 {
         font-size: 42px;
@@ -486,8 +483,8 @@ a.paper[href]:hover,
         border-radius: 24px;
     }
     .pocket img {
-        width: 76px;
-        height: 76px;
+        width: 48px;
+        height: 48px;
         margin-bottom: 16px;
     }
     .pocket h3 {

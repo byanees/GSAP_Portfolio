@@ -48,9 +48,7 @@ export const PROFILE = {
   whatsapp: `https://wa.me/${PHONE_DIGITS}`,
   linkedin: "https://www.linkedin.com/in/byaneees/",
   github: "https://github.com/byanees",
-  /** Empty until the address is known. While it is, the footer and the contact
-   *  page show "Instagram" as a button that says the link is still to come. */
-  instagram: "",
+  instagram: "https://www.instagram.com/byaneees",
   // upwork: "https://www.upwork.com/freelancers/~018e9a658c85846d75",
   cvUrl: "/assets/cv/Muhammad-Anees-Full-Stack-Engineer-CV.pdf",
   /** About page banner, one photo for each half of the Islamabad day. Each

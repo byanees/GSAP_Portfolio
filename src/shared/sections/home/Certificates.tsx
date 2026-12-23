@@ -93,13 +93,7 @@ export default function Certificates() {
                     ) : null}
                 </div>
                 <div className="pocket">
-                    <img
-                        src="/assets/imgs/orgs/comsats-seal.webp"
-                        alt={`${EDUCATION.school} seal`}
-                        width={100}
-                        height={100}
-                        loading="lazy"
-                    />
+                    <img src={EDUCATION.logo.src} alt={`${EDUCATION.school} seal`} width={56} height={56} loading="lazy" />
                     <div>
                         <h3>{EDUCATION.degree}</h3>
                         <p>{EDUCATION.school}</p>
