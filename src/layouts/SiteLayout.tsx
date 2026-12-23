@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+import ContactDock from "@/shared/elements/ContactDock";
 import SmallFooter from "@/shared/footer/SmallFooter";
 import TruckFooter from "@/shared/footer/TruckFooter";
 import SiteNav from "@/shared/header/SiteNav";
@@ -20,6 +21,8 @@ export default function SiteLayout({ footer, ground = false, label }: Props) {
             <main id="main-content" tabIndex={-1}>
                 <Outlet />
             </main>
+            {/* The contact page is the one without a footer, and the button would lead back to it. */}
+            {footer ? <ContactDock /> : null}
             {footer === "truck" ? <TruckFooter /> : null}
             {footer === "small" ? <SmallFooter /> : null}
         </div>

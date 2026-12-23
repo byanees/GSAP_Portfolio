@@ -1,5 +1,14 @@
+/* the screen that is left with a phone browser's bars showing; 100vh counts what is behind them */
+:root {
+    --screen: 100vh;
+}
+@supports (height: 100svh) {
+    :root {
+        --screen: 100svh;
+    }
+}
 .hero {
-    --hh: calc(max(100vh, 720px) - 24px);
+    --hh: calc(max(var(--screen), 720px) - 24px);
     --u: calc(var(--hh)/876);
     --f: min(calc(var(--u) * 200), calc((100vw - 24px - var(--u) * 610) / 5));
     padding: 12px;
@@ -142,24 +151,27 @@
     height: 62%;
     background: linear-gradient(180deg, rgba(15, 15, 15, 0), rgba(15, 15, 15, 0.55));
 }
-/* taller than wide, or nearly: the name goes above and the photo below */
+/* taller than wide, or nearly: the name goes above, the sun crosses under the time, and the photo fills the rest.
+   --p is the photo's height, set so his hair (12.3% down the photo) starts where the sun's path ends */
 @media (max-width: 700px), (max-aspect-ratio: 11/10) {
     .hero {
         --stack: 1;
         --f: min(calc((100vw - 76px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
+        --p: max(calc((var(--hh) - var(--f) * 1.88 - 271px) / 0.877), calc(100vw / 2.2857));
+        --top: calc(var(--hh) - var(--p));
     }
     .lay {
-        background: linear-gradient(180deg, #c6c7ca 0, #c6c7ca 38%, rgba(198, 199, 202, 0) 38%);
+        background: linear-gradient(180deg, #c6c7ca 0, #c6c7ca var(--top), rgba(198, 199, 202, 0) var(--top));
     }
     .lay.night {
-        background: linear-gradient(180deg, #345a8b 0, #345a8b 38%, rgba(52, 90, 139, 0) 38%);
+        background: linear-gradient(180deg, #345a8b 0, #345a8b var(--top), rgba(52, 90, 139, 0) var(--top));
     }
     .lay .ext {
         display: none;
     }
     .lay img {
-        height: 62%;
-        left: min(0px, calc(50vw - 12px - var(--hh) * 0.36));
+        height: var(--p);
+        left: min(0px, calc(50vw - 12px - var(--p) * 0.58));
     }
     .name {
         left: 24px;
@@ -181,7 +193,7 @@
         position: absolute;
         left: 0;
         right: 0;
-        top: 37.9%;
+        top: calc(var(--top) - 1px);
         height: 130px;
         background: linear-gradient(180deg, #c6c7ca, rgba(198, 199, 202, 0));
     }
@@ -191,8 +203,9 @@
 }
 @media (max-width: 700px) {
     .hero {
-        --hh: calc(max(100vh, 760px) - 16px);
-        --f: min(calc((100vw - 48px) / 5.1), calc((var(--hh) * 0.4 - 92px) / 1.88));
+        --hh: calc(max(var(--screen), 500px) - 16px);
+        --f: min(calc((100vw - 48px) / 5.1), calc((var(--hh) * 0.3 - 62px) / 1.88));
+        --p: max(calc((var(--hh) - var(--f) * 1.88 - 198px) / 0.877), calc(100vw / 2.2857));
         padding: 8px;
     }
     .sky {
@@ -207,15 +220,16 @@
         top: 20px;
     }
     .lay img {
-        left: -92px;
+        left: min(0px, calc((100vw - 16px) * 0.43 - var(--p) * 0.52));
     }
     .name {
         left: 14px;
+        top: 84px;
     }
     .time {
         right: auto;
         left: 16px;
-        top: calc(var(--f) * 1.88 + 120px);
+        top: calc(var(--f) * 1.88 + 94px);
         text-align: left;
     }
     .time strong {
@@ -242,6 +256,25 @@
         width: 52px;
         height: 52px;
         margin: -26px 0 0 -26px;
+    }
+    /* a short screen: the two buttons share a row, so they stay off his face */
+    .sky {
+        container-type: size;
+    }
+    @container (max-height: 640px) {
+        .info .acts {
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+        .info .acts .btn {
+            flex: 1 1 0;
+            justify-content: center;
+            padding: 0 8px;
+            font-size: 14px;
+        }
+        .info .acts .chip {
+            display: none;
+        }
     }
 }
 /* The light: the day photo, the night one over it, the name, then the same

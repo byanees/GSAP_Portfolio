@@ -22,6 +22,8 @@ export const OutIcon = (p: Props) => svg("0 0 16 16", "M4 12 12 4M5.5 4H12v6.5",
 export const ChevronIcon = (p: Props) => svg("0 0 20 20", "m7.5 4 6 6-6 6", 2, p);
 export const ChevronDownIcon = (p: Props) => svg("0 0 20 20", "m4 7.5 6 6 6-6", 2, p);
 export const BackIcon = (p: Props) => svg("0 0 20 20", "M16 10H4M9 5l-5 5 5 5", 2, p);
+export const ChatIcon = (p: Props) =>
+    svg("0 0 20 20", "M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8.5L5 16.4V13a2 2 0 0 1-2-2V5Z", 1.8, p);
 export const TickIcon = (p: Props) => svg("0 0 20 20", "m4 10.5 4 4 8-9", 2.6, p);
 
 /* The four that sit in a button's round chip. */

@@ -1,4 +1,4 @@
-import type { Scope } from "@/shared/motion/scope";
+import { clamp, type Scope } from "@/shared/motion/scope";
 import { PROFILE } from "@/data/profile";
 
 const DAY = 1440;
@@ -34,6 +34,31 @@ function nightAt(t: number) {
     return Math.min(1, 0.5 + (Math.min(sinceSunset, untilSunrise) / DUSK) * 0.5);
 }
 
+/** The nav floats over the page. Each line of the hero is gone before it would
+ *  slide under the pill, so no cut letters show around it. */
+function fadeUnderNav(sky: HTMLElement, scope: Scope) {
+    const pill = document.querySelector(".pill");
+    if (!pill) return;
+    const lines = sky.querySelectorAll<HTMLElement>(".name span, .time");
+    let queued = false;
+    const fade = () => {
+        queued = false;
+        const edge = pill.getBoundingClientRect().bottom;
+        for (const line of lines) {
+            const gap = line.getBoundingClientRect().top - edge;
+            line.style.opacity = String(clamp((gap + 4) / 20, 0, 1));
+        }
+    };
+    const queue = () => {
+        if (queued) return;
+        queued = true;
+        scope.frame(fade);
+    };
+    scope.on(window, "scroll", queue, { passive: true });
+    scope.resized(sky, queue);
+    fade();
+}
+
 /** The sun sits where it is over Islamabad right now. Dragging it (or the moon,
  *  after 6 pm) changes the light on the photo; let go and it returns. */
 export function dragTheSun(sky: HTMLElement, scope: Scope) {
@@ -60,9 +85,15 @@ export function dragTheSun(sky: HTMLElement, scope: Scope) {
         const h = sky.clientHeight;
         // Set by the stylesheet when the name stands above the photo.
         const stacked = getComputedStyle(sky).getPropertyValue("--stack") !== "";
-        return stacked
-            ? { left: 34, right: w - 34, base: h * 0.4, height: h * 0.24 }
-            : { left: h * 0.68, right: w - 60, base: h * 0.52, height: h * 0.39 };
+        if (stacked) {
+            // A low arch between the time and his hair, so it never crosses the words.
+            const r = sun.offsetWidth / 2;
+            const words = time.parentElement!;
+            const rise = h * 0.085;
+            const top = words.offsetTop + words.offsetHeight + 10 + r;
+            return { left: r + 12, right: w - r - 12, base: top + rise, height: rise };
+        }
+        return { left: h * 0.68, right: w - 60, base: h * 0.52, height: h * 0.39 };
     };
 
     const place = () => {
@@ -148,6 +179,7 @@ export function dragTheSun(sky: HTMLElement, scope: Scope) {
         returnIn(2500);
     });
 
+    fadeUnderNav(sky, scope);
     scope.resized(sky, place);
     place();
     tell();

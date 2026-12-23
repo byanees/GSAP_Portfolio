@@ -458,3 +458,87 @@
         display: none;
     }
 }
+/* the floating way to the contact page: the nav pill's black, with its white mark */
+.dock {
+    position: fixed;
+    z-index: 40;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 56px;
+    height: 56px;
+    padding: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--n950);
+    color: var(--n0);
+    font:
+        600 15px/1 "DM Sans",
+        sans-serif;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 18px 40px -18px rgba(0, 0, 0, 0.55),
+        0 2px 6px rgba(0, 0, 0, 0.12);
+    transition:
+        width 0.35s var(--out),
+        transform 0.35s var(--out),
+        opacity 0.25s;
+}
+.dock-l {
+    margin-right: 14px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.dock-i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--n0);
+    color: var(--n950);
+    transition: background-color 0.3s;
+}
+.dock.away:not(:focus-visible) {
+    transform: translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+}
+.dock:focus-visible {
+    width: 152px;
+    box-shadow: 0 0 0 3px var(--n0);
+}
+.dock:focus-visible .dock-l {
+    opacity: 1;
+}
+.dock:focus-visible .dock-i {
+    background: var(--teal);
+}
+@media (hover: hover) {
+    .dock:hover {
+        width: 152px;
+    }
+    .dock:hover .dock-l {
+        opacity: 1;
+    }
+    .dock:hover .dock-i {
+        background: var(--teal);
+    }
+}
+@media (max-width: 700px) {
+    .dock {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+}
+@media print {
+    .dock {
+        display: none;
+    }
+}
