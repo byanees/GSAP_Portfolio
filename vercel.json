@@ -17,6 +17,8 @@
     { "source": "/portfolio/telecom-agent-apps", "destination": "/portfolio", "permanent": true },
     { "source": "/portfolio/batch-payment-validation", "destination": "/portfolio", "permanent": true },
     { "source": "/portfolio/multi-agent-ai-development-workflow", "destination": "/portfolio/supervised-agentic-delivery", "permanent": true },
+    { "source": "/portfolio/redis-connection-multiplexing", "destination": "/blog/redis-connection-pool-exhaustion", "permanent": true },
+    { "source": "/portfolio/backend-aggregation-layer", "destination": "/blog/one-api-per-dashboard-short-ttl", "permanent": true },
     { "source": "/feed", "destination": "/rss.xml", "permanent": true },
     { "source": "/feed.xml", "destination": "/rss.xml", "permanent": true }
   ],

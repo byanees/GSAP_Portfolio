@@ -1,50 +1,42 @@
-// The header on a phone: the ring opens a sheet instead of unfolding sideways.
+// The header on a phone: the pill names the page, and the menu holds the links.
 
-import { expect, expectHealthy, settle, test } from "./helpers";
+import { expect, expectHealthy, scrollLock, settle, test } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await settle(page);
 });
 
-test("the ring opens the sheet, locks scroll, and a link navigates and closes it", async ({ page, health }) => {
-  const ring = page.locator(".site-nav__ring");
-  await ring.click();
-  await expect(ring).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".site-nav[data-sheet]")).toHaveCount(1);
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+test("the menu locks scroll, and a link navigates and closes it", async ({ page, health }) => {
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu).toBeVisible();
+  await expect.poll(() => scrollLock(page)).toBe("hidden");
 
-  await page.locator(".site-nav__sheet").getByRole("link", { name: /Portfolio/ }).click();
+  await menu.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Portfolio" }).click();
   await expect(page).toHaveURL(/\/portfolio$/);
-  await expect(page.locator(".site-nav[data-sheet]")).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await expect(menu).toBeHidden();
+  await expect.poll(() => scrollLock(page)).toBe("");
   expectHealthy(health);
 });
 
-test("the pill shows the current page, and the desktop links stay hidden", async ({ page }) => {
-  await expect(page.locator(".site-nav__now-label")).toHaveText("About");
-  await expect(page.locator(".site-nav__links")).toBeHidden();
-});
-
-test("the sheet's search row opens the palette full screen", async ({ page }) => {
-  await page.locator(".site-nav__ring").click();
-  await page.locator(".site-nav__sheet-search").click();
-  const panel = page.locator(".cmdk__panel");
-  await expect(panel).toBeVisible();
-  // The panel scales in from 0.98, so poll until the open transition settles.
-  await expect
-    .poll(async () => (await panel.boundingBox())?.width ?? 0)
-    .toBeGreaterThanOrEqual(page.viewportSize()!.width - 1);
+test("the menu's search row opens search in its place", async ({ page }) => {
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: /Search the site/ }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+  await expect(page.getByRole("combobox", { name: "Search the site" })).toBeFocused();
   await page.getByRole("button", { name: "Close search" }).click();
-  await expect(page.locator(".cmdk[data-open]")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Search the site" })).toBeHidden();
 });
 
-test("the home hero's main actions go full width", async ({ page }) => {
-  await page.goto("/");
-  await settle(page);
-  const width = page.viewportSize()!.width;
-  for (const sel of [".hero-btn--primary", ".hero-btn--secondary"]) {
-    const box = await page.locator(sel).boundingBox();
-    expect(box!.width, sel).toBeGreaterThan(width * 0.8);
-  }
-});
+for (const path of ["/", "/portfolio", "/blog", "/contact"]) {
+  test(`${path} never scrolls sideways`, async ({ page }) => {
+    await page.goto(path);
+    await settle(page);
+    const { content, screen } = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      screen: document.documentElement.clientWidth,
+    }));
+    expect(content).toBeLessThanOrEqual(screen);
+  });
+}

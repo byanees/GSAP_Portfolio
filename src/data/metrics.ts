@@ -12,9 +12,9 @@ export const METRICS = {
   /** Years in the industry. Also written out in words in PROFILE.aboutLead. */
   years: "3+",
   /** Push notifications sent by one scheduler run, and how long a run takes.
-   *  Ranges take an en dash. */
-  notificationsPerRun: "700–800k",
-  runMinutes: "7–8",
+   *  Ranges take a plain hyphen. */
+  notificationsPerRun: "700-800k",
+  runMinutes: "6-8",
   /** Concurrent sessions held after the Redis multiplexing fix. */
   concurrentSessions: "600k+",
   /** Merchants that adopted Request to Pay. */

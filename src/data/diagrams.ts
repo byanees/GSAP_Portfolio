@@ -126,7 +126,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
         ],
         nodes: [
             { id: "reqA", x: 150, y: 150, w: 170, label: "Requests", sub: "peak traffic", kind: "actor" },
-            { id: "redisA", x: 820, y: 150, w: 190, label: "Redis", sub: "over the limit", kind: "store" },
+            { id: "redisA", x: 560, y: 150, w: 190, label: "Redis", sub: "over the limit", kind: "store" },
             { id: "reqB", x: 150, y: 420, w: 170, label: "Requests", sub: "same peak", kind: "actor" },
             { id: "mux", x: 485, y: 420, w: 210, label: "Multiplexer", sub: "one shared connection", kind: "service", focus: true },
             { id: "redisB", x: 820, y: 420, w: 190, label: "Redis", sub: "flat connections", kind: "store" },
@@ -136,7 +136,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
             { from: "reqB", to: "mux", step: 2, fan: 6 },
             { from: "mux", to: "redisB", step: 3, label: "pipelined" },
         ],
-        notes: [{ x: 485, y: 250, text: "timeouts · runtime errors · downtime", step: 1 }],
+        notes: [{ x: 820, y: 156, text: "timeouts · runtime errors · downtime", step: 1 }],
         steps: [
             "Before: every request opened its own Redis connection, and at peak the count went past the limit",
             "After: requests share one long-lived, multiplexed connection, created once for the app",

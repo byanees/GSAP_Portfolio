@@ -2,10 +2,11 @@
 // crawler or reader landing on either one finds the other.
 
 export const POST_CASE_STUDIES: Record<string, string[]> = {
-  "one-api-per-dashboard-short-ttl": ["backend-aggregation-layer", "qualification-certificate-workflow"],
+  "one-api-per-dashboard-short-ttl": ["qualification-certificate-workflow"],
   "request-to-pay-idempotency": ["request-to-pay"],
   "build-once-promote-by-tag": ["preprod-image-promotion"],
-  "redis-connection-pool-exhaustion": ["redis-connection-multiplexing"],
+  // Carries its own project; see NOTE_PROJECTS in caseStudies.ts.
+  "redis-connection-pool-exhaustion": [],
   "emv-qr-tlv-encoding": ["request-to-pay"],
   "bulk-push-notification-scheduler": ["bulk-push-notification-scheduler"],
 };

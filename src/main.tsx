@@ -2,18 +2,9 @@ import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
-// Stylesheets, in cascade order. These live in src/ (not public/) so the build
-// can purge the unused theme rules and minify what is left. The font faces go
-// first, and being bundled into the same stylesheet they cost no extra request.
-import "@/styles/fonts.css";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "@/styles/vendor-carousel-ticker.css";
-import "@/styles/vendor-spacing.css";
-import "@/styles/theme.css";
-import "@/styles/sticky-cards.css";
-import "@/styles/custom.css";
-import "@/styles/header.css";
-import "@/styles/reel.css";
+// One stylesheet, bundled from src/ (not public/) so the build can purge and
+// minify it. It starts with the font faces.
+import "@/styles/site/index.css";
 
 import App from "@/App";
 

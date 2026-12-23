@@ -2,11 +2,16 @@
 //
 // A post can place a figure with an empty marker in its body:
 //   <figure data-figure="ttl-timeline"></figure>
-// BlogPost swaps the marker for the matching PostFigure.
+// The note page swaps the marker for the matching drawing. "project" stands for
+// the diagram of the project the note carries (NOTE_PROJECTS).
+
+import type { ModelName } from "./caseStudies";
 
 export type Post = {
   slug: string;
   title: string;
+  /** Its name in the menu. */
+  shortTitle: string;
   excerpt: string;
   /** Search snippet, for when the excerpt runs past ~155 characters. */
   metaDescription?: string;
@@ -16,6 +21,8 @@ export type Post = {
   updated?: string; // YYYY-MM-DD
   readTime: string;
   tags: string[];
+  /** The working model the note opens with. */
+  model: ModelName;
   bodyHtml: string;
 };
 
@@ -23,6 +30,8 @@ export const POSTS: Post[] = [
   {
     slug: "one-api-per-dashboard-short-ttl",
     title: "One API per dashboard, and why a short TTL beats a long one",
+    shortTitle: "One API per dashboard",
+    model: "dashboards",
     excerpt:
       "Nine dashboards, data owned by another system, and a frontend that shouldn't have to care. Here's how an aggregation endpoint and a short-lived cache keep them fast and current.",
     metaDescription:
@@ -45,6 +54,8 @@ export const POSTS: Post[] = [
 
 <h2>One endpoint per dashboard</h2>
 <p>Instead, our ABP.io backend centralises the calls to the other system and exposes a single API per dashboard. The endpoint is shaped for its screen: it fans out to the external APIs in parallel, combines the answers, and returns exactly what the dashboard renders. The frontend makes one call and knows nothing about where the data came from.</p>
+<figure data-figure="project"></figure>
+
 <p>Here is the shape of one of them, simplified and with the names changed:</p>
 <pre><code>public async Task&lt;InvestorOverviewDto&gt; GetInvestorOverviewAsync(Guid investorId)
 {
@@ -88,6 +99,8 @@ export const POSTS: Post[] = [
   {
     slug: "request-to-pay-idempotency",
     title: "Two ways to pay, one payment: idempotency in Request to Pay",
+    shortTitle: "Two ways to pay, one payment",
+    model: "rtp",
     excerpt:
       "A request that reaches the customer as a push notification and a USSD prompt at the same time needs one rule above all the others: it can only be paid once.",
     category: "Fintech",
@@ -148,6 +161,8 @@ await db.SaveChangesAsync();</code></pre>
   {
     slug: "build-once-promote-by-tag",
     title: "Build once, promote by tag: how we cut deployment errors by 99%",
+    shortTitle: "Build once, promote by tag",
+    model: "promote",
     excerpt:
       "If production runs an image that UAT never saw, you are testing one thing and shipping another. Here's the pipeline change that fixed it for the telco agent apps.",
     metaDescription:
@@ -196,6 +211,8 @@ docker push registry.example.com/agent-api:release-$RELEASE_VERSION</code></pre>
   {
     slug: "redis-connection-pool-exhaustion",
     title: "What 600k concurrent sessions taught me about Redis connections",
+    shortTitle: "600k sessions and Redis",
+    model: "redis",
     excerpt:
       "Our Redis outages looked like a capacity problem. They weren't: every request was opening its own connection. Here's the multiplexing fix that kept the Mixx Tanzania app up at peak.",
     metaDescription:
@@ -216,6 +233,14 @@ docker push registry.example.com/agent-api:release-$RELEASE_VERSION</code></pre>
   <li>Blocking calls like <code>.Result</code> and <code>.Wait()</code> that hold threads while they wait on Redis</li>
   <li>Heavy, long-running commands sharing connections with hot-path reads</li>
 </ul>
+
+<h2>What I changed</h2>
+<ul>
+<li>Traced the peak-time timeouts to connection handling: every Redis call opened a new connection instead of reusing one</li>
+<li>Replaced it with a single, long-lived multiplexed connection shared across the application, so concurrent commands are pipelined over the same connection</li>
+<li>Created that connection once for the application's lifetime instead of per request, so the connection count stays flat however busy it gets</li>
+</ul>
+<figure data-figure="project"></figure>
 
 <h2>Multiplexing instead of connecting</h2>
 <p>In .NET, <code>StackExchange.Redis</code> is built around a multiplexer: one long-lived connection object shared by every concurrent operation. Commands are pipelined over the same connection, so thousands of callers don't need thousands of connections. The fix is less about tuning and more about treating the connection as application-wide infrastructure.</p>
@@ -247,6 +272,8 @@ public sealed class SessionStore(IConnectionMultiplexer redis)
   {
     slug: "emv-qr-tlv-encoding",
     title: "Encoding EMV QR payloads with TLV, step by step",
+    shortTitle: "EMV QR codes, step by step",
+    model: "tlv",
     excerpt:
       "An EMV QR code is a string of tag-length-value fields with a checksum at the end. Here's how the format works, static and dynamic, and how to build one in C#.",
     metaDescription:
@@ -322,6 +349,8 @@ payload += Crc16(payload);</code></pre>
   {
     slug: "bulk-push-notification-scheduler",
     title: "Sending 800k push notifications without loading 800k rows",
+    shortTitle: "800k push notifications",
+    model: "scheduler",
     excerpt:
       "Chunked reads, a semaphore of two, and one retry pass at the end: the design behind a scheduler that sends 700-800k notifications per run in 6-8 minutes.",
     category: "Architecture",
@@ -385,6 +414,15 @@ await RetryFailedAsync(notification, ct);  // one pass, after every chunk is del
 `,
   },
 ];
+
+/** Written out, because browsers disagree with the build about "Sep" and "Sept". */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "14 Dec 2026", the same in every time zone. */
+export function shortDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
 
 export function formatPostDate(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {

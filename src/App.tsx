@@ -1,32 +1,38 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import MainLayout from "@/layouts/MainLayout";
+import { MISSING } from "@/data/pages/site";
+import SiteLayout from "@/layouts/SiteLayout";
+import CaseStudyPage from "@/pages/site/CaseStudyPage";
+import ContactPage from "@/pages/site/ContactPage";
+import HomePage from "@/pages/site/HomePage";
+import LostPage from "@/pages/site/LostPage";
+import NotePage from "@/pages/site/NotePage";
+import NotesPage from "@/pages/site/NotesPage";
+import WorkPage from "@/pages/site/WorkPage";
 import ScrollToTop from "@/shared/effects/ScrollToTop";
-import About3Page from "@/pages/About3Page";
-import Archive4Page from "@/pages/Archive4Page";
-import BlogDetailsPage from "@/pages/BlogDetailsPage";
-import Contact2Page from "@/pages/Contact2Page";
-// The old home page is kept, unrouted, in case it comes back.
-// import Home16Page from "@/pages/Home16Page";
-import Portfolio3Page from "@/pages/Portfolio3Page";
-import PortfolioDetails3Page from "@/pages/PortfolioDetails3Page";
-import NotFoundPage from "@/pages/NotFoundPage";
+
+// The pages before the redesign are kept in src/pages, unrouted.
 
 export default function App() {
   return (
     <>
       <ScrollToTop />
       <Routes>
-        <Route element={<MainLayout footerStyle={2} />}>
-          {/* The About page is the home page. */}
-          <Route path="/" element={<About3Page />} />
-          <Route path="/about" element={<Navigate to="/" replace />} />
-          <Route path="/services" element={<Navigate to="/" replace />} />
-          <Route path="/portfolio" element={<Portfolio3Page />} />
-          <Route path="/portfolio/:slug" element={<PortfolioDetails3Page />} />
-          <Route path="/blog" element={<Archive4Page />} />
-          <Route path="/blog/:slug" element={<BlogDetailsPage />} />
-          <Route path="/contact" element={<Contact2Page />} />
-          <Route path="*" element={<NotFoundPage />} />
+        <Route element={<SiteLayout footer="truck" />}>
+          <Route path="/" element={<HomePage />} />
+        </Route>
+        <Route element={<SiteLayout footer="small" ground />}>
+          <Route path="/portfolio" element={<WorkPage />} />
+          <Route path="/portfolio/:slug" element={<CaseStudyPage />} />
+          <Route path="/blog" element={<NotesPage />} />
+          <Route path="/blog/:slug" element={<NotePage />} />
+        </Route>
+        <Route element={<SiteLayout />}>
+          <Route path="/contact" element={<ContactPage />} />
+        </Route>
+        <Route path="/about" element={<Navigate to="/" replace />} />
+        <Route path="/services" element={<Navigate to="/" replace />} />
+        <Route element={<SiteLayout footer="truck" label={MISSING.label} />}>
+          <Route path="*" element={<LostPage />} />
         </Route>
       </Routes>
     </>

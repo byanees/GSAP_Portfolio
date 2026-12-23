@@ -45,3 +45,22 @@ export const ELSEWHERE = [
   // { label: "Upwork", href: PROFILE.upwork },
   { label: CTA.downloadCv, href: PROFILE.cvUrl, download: true },
 ];
+
+/** Profiles and chat, in the order the footers and the contact page list them.
+ *  An empty address shows as a button that says the link is still to come. */
+export const SOCIALS = [
+  { label: "LinkedIn", href: PROFILE.linkedin },
+  { label: "GitHub", href: PROFILE.github },
+  { label: "WhatsApp", href: PROFILE.whatsapp },
+  { label: "Instagram", href: PROFILE.instagram },
+];
+
+/** What the menu lists under Home: the sections of the home page, by id. */
+export const HOME_SECTIONS = [
+  { label: "Experience", id: "experience" },
+  { label: "What colleagues say", id: "colleagues" },
+  { label: "The stack", id: "stack" },
+  { label: "Certificates", id: "certificates" },
+  { label: "Outside work", id: "outside" },
+  { label: "Hire me full-time", id: "hire" },
+];

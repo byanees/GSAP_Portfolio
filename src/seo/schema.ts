@@ -197,8 +197,6 @@ export function profilePageSchema(description: string) {
     primaryImageOfPage: absoluteUrl(OG_IMAGE),
     mainEntity: { "@id": PERSON_ID },
     isPartOf: { "@id": WEBSITE_ID },
-    // The FAQ at the foot of the page, published as its own FAQPage node.
-    hasPart: { "@id": `${SITE_URL}/#faq` },
   };
 }
 

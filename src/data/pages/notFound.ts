@@ -12,7 +12,7 @@ export const NOT_FOUND = {
     /** Why someone would pick each page, by path. */
     destinations: {
         "/": "Who I am: experience, the stack I work in, and what colleagues say.",
-        "/portfolio": "Case studies: Request to Pay, the bulk notification scheduler, Redis multiplexing, and more.",
+        "/portfolio": "Case studies: Request to Pay, the bulk notification scheduler, supervised agentic delivery, and more.",
         "/blog": "Notes on backend work, payments, and .NET, written while building.",
         "/contact": "Email, LinkedIn, and what I'm currently open to.",
     } as Record<string, string>,
