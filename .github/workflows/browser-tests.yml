@@ -1,5 +1,4 @@
-# Browser tests for the share-cards-v5 pull request. The build of main runs
-# beside it, so a failure that main already has can be told from a new one.
+# Browser tests for the share-cards-v5 pull request.
 # The contact tests stand in for the server, so nothing is sent.
 
 name: Browser tests
@@ -25,8 +24,6 @@ jobs:
         include:
           - name: this branch
             ref: ${{ github.event.pull_request.head.sha }}
-          - name: main
-            ref: main
     steps:
       - uses: actions/checkout@v4
         with:
