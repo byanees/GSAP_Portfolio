@@ -23,17 +23,21 @@ export const APP_DESCRIPTION = `Full stack engineer in ${PROFILE.city}: product 
  *  this value. */
 export const INDEXNOW_KEY = "e83d30d0e95ddf98f44152b439cd9f65";
 
-/** Fallback card for routes with no image of their own. Rename the file when
- *  the design changes: LinkedIn, WhatsApp, and X cache cards by URL, so an
- *  overwrite in place keeps showing the old one. */
-export const OG_IMAGE = "/assets/imgs/og/og-card-v4.png";
+/** The version in every share card's file name. LinkedIn, WhatsApp, and X
+ *  cache cards by URL, so an overwrite in place keeps showing the old one.
+ *  When the design or a title changes, raise this, run
+ *  scripts/og-card/render.mjs, and delete the old files. */
+export const OG_VERSION = "v5";
 
-/** A post or case study's own card, rendered from its title by
- *  scripts/og-card/render.mjs. A shared link then shows what it is about, not
+/** Fallback card for routes with no image of their own. */
+export const OG_IMAGE = `/assets/imgs/og/og-card-${OG_VERSION}.png`;
+
+/** A post or case study's own card, rendered from its title (and,
+ *  for a case study, its result) by scripts/og-card/render.mjs. A shared link then shows what it is about, not
  *  the same portrait for every page. The prerender fails the build if a card
  *  is missing, so a new post cannot ship pointing at nothing. */
 export function ogImageFor(section: "blog" | "portfolio", slug: string) {
-  return `/assets/imgs/og/${section}/${slug}.png`;
+  return `/assets/imgs/og/${section}/${slug}-${OG_VERSION}.png`;
 }
 
 /** Titles read "<page> — Muhammad Anees" everywhere. The home page is the one

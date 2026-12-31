@@ -4,8 +4,6 @@ import { PROFILE } from "@/data/profile";
 const DAY = 1440;
 const SUNRISE = 360;
 const SUNSET = 1080;
-/** Minutes the light takes to change, either side of sunrise and sunset. */
-const DUSK = 45;
 
 const cityTime = new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
@@ -24,14 +22,6 @@ function clock(minutes: number) {
     const m = Math.round(minutes) % DAY;
     const h = Math.floor(m / 60);
     return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
-}
-
-/** 0 at noon, 1 at midnight, and in between around sunrise and sunset. */
-function nightAt(t: number) {
-    if (t >= SUNRISE && t < SUNSET) return Math.max(0, 1 - (t - SUNRISE) / DUSK, 1 - (SUNSET - t) / DUSK) * 0.5;
-    const sinceSunset = (t - SUNSET + DAY) % DAY;
-    const untilSunrise = (SUNRISE - t + DAY) % DAY;
-    return Math.min(1, 0.5 + (Math.min(sinceSunset, untilSunrise) / DUSK) * 0.5);
 }
 
 /** The nav floats over the page. Each line of the hero is gone before it would
@@ -65,8 +55,9 @@ export function dragTheSun(sky: HTMLElement, scope: Scope) {
     const one = <T extends Element>(selector: string) => sky.querySelector<T>(selector)!;
     const sun = one<HTMLButtonElement>(".sun");
     const arc = one<SVGPathElement>(".arc path");
+    const dayLayers = [...sky.querySelectorAll<HTMLElement>(".day, .day-cut")];
     const nightLayers = [...sky.querySelectorAll<HTMLElement>(".night")];
-    const dayCut = one<HTMLElement>(".day-cut");
+    const nightPhotos = [...sky.querySelectorAll<HTMLImageElement>(".night img")];
     const time = one<HTMLElement>(".time strong");
     const hint = one<HTMLElement>(".time span");
 
@@ -107,10 +98,13 @@ export function dragTheSun(sky: HTMLElement, scope: Scope) {
         sun.style.transform = `translate(${x}px, ${y}px)`;
         arc.setAttribute("d", `M${left} ${base}A${radius} ${height} 0 0 1 ${right} ${base}`);
 
-        const night = nightAt(t);
-        for (const layer of nightLayers) layer.style.opacity = String(night);
-        dayCut.style.opacity = night > 0.98 ? "0" : "1";
-        sky.style.color = night > 0.5 ? "#fefefe" : "#0f0f0f";
+        // Day and night are two different photos, so they never fade into each
+        // other: a half-faded one shows two faces. The night one takes over whole
+        // at sunset, or as soon as all of it has loaded.
+        const day = isDay() || nightPhotos.some((photo) => !photo.complete || !photo.naturalWidth);
+        for (const layer of dayLayers) layer.style.opacity = day ? "1" : "0";
+        for (const layer of nightLayers) layer.style.opacity = day ? "0" : "1";
+        sky.style.color = day ? "#0f0f0f" : "#fefefe";
         sun.style.background = isDay() ? "" : "rgba(254, 254, 254, .38)";
 
         time.textContent = `${clock(t)} in ${PROFILE.city}`;
@@ -181,6 +175,7 @@ export function dragTheSun(sky: HTMLElement, scope: Scope) {
 
     fadeUnderNav(sky, scope);
     scope.resized(sky, place);
+    for (const photo of nightPhotos) scope.on(photo, "load", place);
     place();
     tell();
     scope.every(() => {

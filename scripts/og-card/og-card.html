@@ -2,17 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>OG card</title>
+<title>Share card</title>
 <!--
-  Source for public/assets/imgs/og/og-card-v4.png and the per-post and
-  per-case-study cards beside it (1200x630). render.mjs swaps in each
-  page's kicker, title, and tags.
+  Source for every share card in public/assets/imgs/og (1200x630).
+  cards.mjs fills in the {{placeholders}}. {{kind}} picks the layout: "site"
+  (name, role, hero line, photo), "study" (title, one result, drawing), or
+  "post" (title, drawing). The drawings are in drawings.mjs.
   Render with: node scripts/og-card/render.mjs
 
+  The look is the site's: #f2f2f2 page, white panel, near-black picture, DM
+  Sans at the heading weight and tracking. The values come from src/styles/site.
+
   Safe zone: LinkedIn's mobile Featured card and several chat apps
-  centre-crop the image to roughly 1.45:1, which drops about 140px on
-  each side. Everything readable sits inside x 170..1030 so nothing is
-  cut. The background grid and glow bleed to the edges on purpose.
+  centre-crop the image to roughly 1.45:1, which drops about 140px on each
+  side. All text, the face, and the drawings sit inside x 170..1030.
 -->
 <style>
   @font-face {
@@ -20,24 +23,14 @@
     src: url("../../public/assets/fonts/dm-sans-100-1000-latin.woff2") format("woff2");
     font-weight: 100 1000;
   }
-  @font-face {
-    font-family: "DM Mono";
-    src: url("../../public/assets/fonts/dm-mono-400-latin.woff2") format("woff2");
-    font-weight: 400;
-  }
-  @font-face {
-    font-family: "DM Mono";
-    src: url("../../public/assets/fonts/dm-mono-500-latin.woff2") format("woff2");
-    font-weight: 500;
-  }
 
   :root {
-    --bg: #0f0f0f;
-    --fg: #fefefe;
-    --muted: #8a8a8a;
-    --accent: #00d4aa;
-    --line: #262626;
-    --safe-x: 170px;
+    --page: #f2f2f2;
+    --panel: #ffffff;
+    --ink: #0f0f0f;
+    --muted: #585959;
+    --teal: #00d4aa;
+    --safe: 170px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,112 +40,106 @@
   body {
     position: relative;
     overflow: hidden;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--page);
+    color: var(--ink);
     font-family: "DM Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Full-bleed texture, so the cropped edges never look empty. */
-  .grid {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 75% 85% at 50% 45%, #000 40%, transparent 100%);
-  }
-  .glow {
+  .panel {
     position: absolute;
-    width: 620px; height: 620px;
-    right: 40px; top: -180px;
-    background: radial-gradient(circle, rgba(0,212,170,.10), transparent 65%);
+    left: 100px; right: 100px; top: 40px; bottom: 40px;
+    border-radius: 40px;
+    background: var(--panel);
+    box-shadow:
+      0 2px 4px rgba(23, 23, 28, 0.05),
+      0 16px 30px -12px rgba(23, 23, 28, 0.1),
+      0 10px 60px -10px rgba(23, 23, 28, 0.1);
   }
 
-  .safe {
+  .tile {
     position: absolute;
-    left: var(--safe-x); right: var(--safe-x);
-    top: 62px; bottom: 58px;
-    display: flex; flex-direction: column;
+    left: 660px; top: 68px;
+    width: 412px; height: 494px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--ink);
   }
+  .tile svg { display: block; width: 412px; height: 494px; }
+  /* The rooftop photo behind the hero, cropped to him. */
+  .tile img { position: absolute; left: -64px; top: -8px; height: 560px; width: 1280px; }
 
-  .main { display: flex; gap: 40px; flex: 1; }
-  .copy { flex: 1; display: flex; flex-direction: column; }
-
-  .id { display: flex; align-items: center; gap: 16px; }
-  .badge {
-    width: 52px; height: 52px; border-radius: 12px;
-    background: var(--fg); color: var(--bg);
-    display: grid; place-items: center;
-    font-weight: 700; font-size: 20px; letter-spacing: -.01em;
-  }
-  .name { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
-  .role { font-size: 16px; color: var(--muted); margin-top: 4px; }
+  .copy > * { position: absolute; left: var(--safe); }
 
   h1 {
-    margin-top: auto;
-    font-size: 50px; line-height: 1.1; font-weight: 600;
-    letter-spacing: -.025em;
-  }
-  h1 em { font-style: normal; color: var(--accent); white-space: nowrap; }
-
-  .photo {
-    width: 252px; flex: none;
-    border-radius: 20px; overflow: hidden;
-    background: #161616 url("../../public/assets/imgs/me/headshot.jpg") 50% 100% / auto 112% no-repeat;
-    border: 1px solid #1f1f1f;
+    top: 82px; width: 470px;
+    font-size: 56px; line-height: 1; font-weight: 500;
+    letter-spacing: -.05em;
+    text-wrap: balance;
   }
 
-  .rule {
-    position: relative; height: 1px; background: var(--line);
-    margin: 34px 0 26px;
-  }
-  .rule::before {
-    content: ""; position: absolute; left: 0; top: 0;
-    width: 160px; height: 2px; margin-top: -.5px; background: var(--accent);
-  }
-
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .tags { display: flex; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }
-  .tag {
-    font-family: "DM Mono", monospace; font-size: 14px; color: #a3a3a3;
-    padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+  .result { bottom: 184px; width: 470px; }
+  .value {
+    font-size: 96px; line-height: .95; font-weight: 500;
+    letter-spacing: -.055em;
     white-space: nowrap;
   }
-  .url { font-family: "DM Mono", monospace; font-size: 18px; font-weight: 500; color: var(--accent); }
+  .label {
+    margin-top: 8px; max-width: 440px;
+    font-size: 27px; line-height: 1.25;
+    letter-spacing: -.02em;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+
+  .role { top: 296px; white-space: nowrap; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+  .lead { top: 342px; width: 460px; font-size: 25px; line-height: 1.35; letter-spacing: -.015em; color: var(--muted); }
+
+  .sign { bottom: 68px; height: 80px; white-space: nowrap; }
+  .sign > * { position: absolute; }
+  .face {
+    left: 0; top: 0; width: 80px; height: 80px;
+    border-radius: 50%;
+    background: url("../../public/assets/imgs/me/headshot-v2.jpg") 50% 30% / 126% auto no-repeat;
+  }
+  .mark {
+    left: 0; bottom: 0;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--ink); color: #fefefe;
+    font-size: 15px; font-weight: 700; letter-spacing: -.04em;
+    line-height: 44px; text-align: center;
+  }
+  .name { left: 98px; top: 8px; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.03em; }
+  .url {
+    left: 98px; top: 40px;
+    font-size: 21px; line-height: 28px; font-weight: 600; letter-spacing: -.03em;
+    text-decoration: underline;
+    text-decoration-color: var(--teal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  .site h1 { top: 88px; font-size: 90px; line-height: .94; letter-spacing: -.055em; }
+  .site .url { left: 58px; top: 43px; font-size: 24px; }
+  .site :is(.result, .face, .name), .study :is(.role, .lead, .mark), .post :is(.result, .role, .lead, .mark) { display: none; }
 </style>
 </head>
-<body>
-  <div class="grid"></div>
-  <div class="glow"></div>
-
-  <div class="safe">
-    <div class="main">
-      <div class="copy">
-        <div class="id">
-          <div class="badge">MA</div>
-          <div>
-            <div class="name">Muhammad Anees</div>
-            <div class="role">Full Stack Engineer · Systems Limited · Islamabad</div>
-          </div>
-        </div>
-        <h1>Payment platforms and backend systems that hold up under <em>real traffic.</em></h1>
-      </div>
-      <div class="photo" role="img" aria-label="Portrait"></div>
+<body class="{{kind}}">
+  <div class="panel"></div>
+  <div class="tile">{{picture}}</div>
+  <div class="copy">
+    <h1>{{title}}</h1>
+    <div class="result">
+      <p class="value">{{value}}</p>
+      <p class="label">{{label}}</p>
     </div>
-
-    <div class="rule"></div>
-
-    <div class="foot">
-      <div class="tags">
-        <span class="tag">.NET 9</span>
-        <span class="tag">ABP.io</span>
-        <span class="tag">Angular</span>
-        <span class="tag">React</span>
-        <span class="tag">EMV QR</span>
-        <span class="tag">Microservices</span>
-      </div>
-      <div class="url">byanees.com</div>
+    <p class="role">{{role}}</p>
+    <p class="lead">{{lead}}</p>
+    <div class="sign">
+      <span class="face"></span>
+      <span class="mark">{{initials}}</span>
+      <span class="name">{{name}}</span>
+      <span class="url">{{domain}}</span>
     </div>
   </div>
 </body>

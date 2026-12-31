@@ -23,6 +23,9 @@ type Sending = "idle" | "sending" | "invalid" | "sent" | "failed" | "offline";
  *  round the frame. */
 export default function Letter({ onSent }: { onSent: () => void }) {
     const form = useRef<HTMLFormElement>(null);
+    /** The send button is being pressed. The field left behind is not marked
+     *  then: its hint would push the button away before the click lands. */
+    const pressing = useRef(false);
     const [values, setValues] = useState<Values>(EMPTY);
     const [topics, setTopics] = useState<string[]>([]);
     const [wrong, setWrong] = useState<FieldName[]>([]);
@@ -38,6 +41,7 @@ export default function Letter({ onSent }: { onSent: () => void }) {
         setWrong((w) => w.filter((n) => n !== name || !isFine[n](value)));
     };
     const check = (name: FieldName) => {
+        if (pressing.current) return;
         if (values[name] && !isFine[name](values[name])) setWrong((w) => [...new Set([...w, name])]);
     };
     const field = (name: keyof Values) => {
@@ -49,6 +53,9 @@ export default function Letter({ onSent }: { onSent: () => void }) {
             className: bad ? "bad" : undefined,
             "aria-invalid": bad || undefined,
             "aria-describedby": bad ? `letter-${name}-hint` : undefined,
+            onFocus: () => {
+                pressing.current = false;
+            },
             onChange: (e: { target: { value: string } }) => change(name, e.target.value),
             onBlur: () => checked && check(checked),
         };
@@ -61,6 +68,7 @@ export default function Letter({ onSent }: { onSent: () => void }) {
 
     const send = async (e: FormEvent) => {
         e.preventDefault();
+        pressing.current = false;
         if (busy) return;
         const bad = CHECKED.filter((name) => !isFine[name](values[name]));
         setWrong(bad);
@@ -163,7 +171,14 @@ export default function Letter({ onSent }: { onSent: () => void }) {
             />
             <div className="sendr">
                 {/* aria-disabled, not disabled: focus stays on the button while it sends. */}
-                <button className="btn b1" type="submit" aria-disabled={busy || undefined}>
+                <button
+                    className="btn b1"
+                    type="submit"
+                    aria-disabled={busy || undefined}
+                    onPointerDown={() => {
+                        pressing.current = true;
+                    }}
+                >
                     <PillLabel>{busy ? COPY.status.sending : CONTACT.submit}</PillLabel>
                     <span className="chip">
                         <SendIcon />
