@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { DRAWINGS } from "./drawings.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const root = path.resolve(here, "../..");
@@ -22,8 +23,16 @@ function resultFor(study) {
   return result;
 }
 
-/** Every card: { file, kind, title, value, label, role, lead, initials, domain },
- *  `file` being the path under public/. */
+const PHOTO = '<img src="../../public/assets/imgs/hero/day.webp" alt="">';
+
+function drawing(model) {
+  const draw = DRAWINGS[model];
+  if (!draw) throw new Error(`og-card: no drawing for "${model}", add one to drawings.mjs`);
+  return `<svg viewBox="0 0 412 494">${draw()}</svg>`;
+}
+
+/** Every card: { file, kind, title, picture, value, label, role, lead, name,
+ *  initials, domain }, `file` being the path under public/. */
 export async function loadCards() {
   // The data files are TypeScript with "@/" imports, so load them through Vite.
   const vite = await createServer({
@@ -40,17 +49,22 @@ export async function loadCards() {
     const { HERO } = await vite.ssrLoadModule("/src/data/pages/site.ts");
     const { OG_IMAGE, SITE_URL, ogImageFor } = await vite.ssrLoadModule("/src/seo/siteConfig.ts");
 
-    const sign = { initials: PROFILE.initials, domain: new URL(SITE_URL).host };
+    const modelOf = (slug) => POSTS.find((p) => p.slug === slug).model;
+    // A project told inside a note shares the note's drawing.
+    const told = Object.entries(NOTE_PROJECTS).map(([slug, project]) => ({ ...project, model: modelOf(slug) }));
+
+    const sign = { name: PROFILE.name, initials: PROFILE.initials, domain: new URL(SITE_URL).host };
     return [
-      { file: OG_IMAGE, kind: "site", title: PROFILE.name, role: PROFILE.role, lead: HERO.lead, ...sign },
-      ...[...CASE_STUDIES, ...Object.values(NOTE_PROJECTS)].map((c) => ({
+      { file: OG_IMAGE, kind: "site", title: PROFILE.name, picture: PHOTO, role: PROFILE.role, lead: HERO.lead, ...sign },
+      ...[...CASE_STUDIES, ...told].map((c) => ({
         file: ogImageFor("portfolio", c.slug),
         kind: "study",
         title: c.title,
+        picture: drawing(c.model),
         ...resultFor(c),
         ...sign,
       })),
-      ...POSTS.map((p) => ({ file: ogImageFor("blog", p.slug), kind: "post", title: p.title, ...sign })),
+      ...POSTS.map((p) => ({ file: ogImageFor("blog", p.slug), kind: "post", title: p.title, picture: drawing(p.model), ...sign })),
     ];
   } finally {
     await vite.close();
@@ -66,6 +80,7 @@ export async function cardHtml(card) {
   const html = await readFile(template, "utf8");
   // The comment at the top of the template names the placeholders too.
   return html.replace(/<!--[\s\S]*?-->/g, "").replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (key === "picture") return card.picture;
     const text = escape(card[key] ?? "");
     return key === "title" ? noOrphan(text) : text;
   });
