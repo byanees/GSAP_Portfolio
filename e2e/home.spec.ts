@@ -26,6 +26,36 @@ test("the sun is a slider that the arrow keys move", async ({ page }) => {
   await expect.poll(async () => Number(await sun.getAttribute("aria-valuenow"))).not.toBe(before);
 });
 
+// Day and night are two different photos. Both at once would show two faces.
+test("the hero shows one photo at a time, at every hour", async ({ page }) => {
+  const sun = page.getByRole("slider", { name: "Time in Islamabad" });
+  const opacities = () =>
+    page.locator(".sky .lay").evaluateAll((layers) =>
+      Object.fromEntries(layers.map((l) => [l.className.split(" ").at(-1)!, getComputedStyle(l).opacity])),
+    );
+  const day = { day: "1", "day-cut": "1", "night-photo": "0", "night-cut": "0" };
+  const night = { day: "0", "day-cut": "0", "night-photo": "1", "night-cut": "1" };
+
+  for (const [utc, photo] of [
+    ["2026-12-31T12:48:00Z", day], // 5:48 pm in Islamabad
+    ["2026-12-31T13:10:00Z", night], // 6:10 pm
+    ["2026-12-31T00:50:00Z", night], // 5:50 am
+    ["2026-12-31T01:10:00Z", day], // 6:10 am
+  ] as const) {
+    await page.clock.setFixedTime(new Date(utc));
+    await page.reload();
+    await settle(page);
+    await expect.poll(opacities).toEqual(photo);
+  }
+
+  await sun.focus();
+  for (let i = 0; i < 72; i++) {
+    await page.keyboard.press("ArrowRight");
+    const t = Number(await sun.getAttribute("aria-valuenow"));
+    expect(await opacities()).toEqual(t >= 360 && t < 1080 ? day : night);
+  }
+});
+
 test("the wheel turns with the arrow keys, and only the front card's links take focus", async ({ page }) => {
   const front = page.locator(".role-card.cur h3");
   await expect(front).toHaveText("Systems Limited");
