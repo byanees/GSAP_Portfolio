@@ -60,7 +60,7 @@ export const PROFILE = {
   },
   /** Square, 800x800. The Person schema's image, which search engines show
    *  as the profile photo. */
-  headshot: "/assets/imgs/me/headshot.jpg",
+  headshot: "/assets/imgs/me/headshot-v2.jpg",
   heroLead: `${METRICS.years} years on fintech, telecom, and government platforms, from backend services to the UI. Now a full stack engineer at Systems Limited, owning product features end to end on .NET 9, ABP.io, and Angular micro-frontends.`,
   /** About page opening line. Deliberately different from heroLead, which the
    *  home hero already prints. */
